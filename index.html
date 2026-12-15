@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dhifan Kemal Akbar</title>
+<meta name="claude:search" content="Personal portfolio website of an aerospace engineer. A deep blueprint-blue hero shows a slowly turning 3D wireframe airliner beside the name and role, followed by illustrated project case studies that can be filtered by field, an experience timeline, skills, education and contact links. Similar to an engineering CV site or online résumé.">
+<meta name="description" content="Dhifan Kemal Akbar, M.Sc. Aerospace Engineering (TUM). Certification, structures, human factors and engineering data. Based in Stuttgart, available immediately.">
+<meta property="og:title" content="Dhifan Kemal Akbar, aerospace engineer">
+<meta property="og:description" content="Certification, structures, human factors and the Python tools that make engineering faster. M.Sc. TUM, based in Stuttgart.">
+<meta name="theme-color" content="#0a1b46">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky:#0a1b46;--sky2:#06102c;--acc:#ff6a13;
+--bg:light-dark(#f7f9fd,#08112a);--paper:light-dark(#ffffff,#0d1834);--ink:light-dark(#0c1730,#e9eefa);
+--mute:light-dark(#4b5873,#a7b4d0);--rule:light-dark(#d9e1f0,#1f2d52);--tint:light-dark(#e9f0ff,#13234a);--blue:light-dark(#1747c9,#8cadff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--acc);color:#111}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;margin:0;text-wrap:balance}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.02;font-stretch:112%;font-weight:750;letter-spacing:-.015em}
+h3{font-size:clamp(21px,2vw,26px);line-height:1.12;font-weight:700}
+a{color:inherit;text-underline-offset:4px}
+img{max-width:100%;display:block}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(56px,8vw,120px);padding-inline:max(5vw,16px)}
+.lede{color:var(--mute);max-width:60ch;margin:14px 0 0;font-size:17.5px}
+.head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:24px;margin-bottom:clamp(32px,4vw,56px)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
+
+nav{position:fixed;inset:0 0 auto;z-index:10;color:#fff;padding-inline:max(5vw,16px);transition:background .3s,box-shadow .3s}
+nav.solid{background:rgba(8,18,48,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
+nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
+nav .me{font:700 17px Archivo,sans-serif;font-stretch:110%;margin-right:auto;text-decoration:none;white-space:nowrap}
+nav .links{display:flex;gap:22px}
+nav .links a{text-decoration:none;font-size:15px;opacity:.82;padding:10px 0;position:relative}
+nav .links a::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--acc);transform:scaleX(0);transform-origin:left;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+nav .links a:hover{opacity:1}nav .links a:hover::after{transform:scaleX(1)}
+nav .cta{font-size:14.5px;font-weight:600;text-decoration:none;padding:9px 16px;border-radius:999px;background:var(--acc);color:#111;white-space:nowrap}
+
+header{position:relative;color:#fff;background:radial-gradient(120% 90% at 75% 40%,#16357f 0%,var(--sky) 45%,var(--sky2) 100%);min-height:min(100svh,920px);display:grid;align-items:center;padding:96px max(5vw,16px) 48px;overflow:hidden;isolation:isolate}
+header::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(140,173,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(140,173,255,.09) 1px,transparent 1px),linear-gradient(rgba(140,173,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(140,173,255,.04) 1px,transparent 1px);background-size:120px 120px,120px 120px,24px 24px,24px 24px;mask-image:radial-gradient(90% 80% at 70% 45%,#000 30%,transparent 85%);-webkit-mask-image:radial-gradient(90% 80% at 70% 45%,#000 30%,transparent 85%)}
+header .wrap{width:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
+.intro{position:relative;z-index:2}
+.hello{font-size:16px;color:#bcd0ff;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.hello i{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.18);flex:none}
+header h1{font-size:clamp(44px,5.6vw,80px);line-height:.95;font-weight:800;font-stretch:118%;letter-spacing:-.025em}
+header h1 span{display:block}
+.role{font:600 clamp(19px,2.1vw,25px)/1.3 Archivo,sans-serif;font-stretch:105%;margin:22px 0 14px;color:#dfe8ff}
+.role b{color:var(--acc);font-weight:600}
+header p.sum{max-width:50ch;color:#c9d6f5;margin:0 0 28px;font-size:17px}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;font-weight:600;text-decoration:none;border:1.5px solid rgba(255,255,255,.5);color:#fff;transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s,border-color .2s}
+.btn:hover{transform:translateY(-2px);border-color:#fff;background:rgba(255,255,255,.08)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#111}
+.btn.p:hover{background:#ff7f33}
+.btn svg{width:18px;height:18px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 26px;margin-top:34px;padding-top:22px;border-top:1px solid rgba(255,255,255,.14);font-size:14.5px;color:#bcd0ff}
+.facts b{display:block;color:#fff;font:700 16px Archivo,sans-serif;font-stretch:108%}
+
+.stage{position:relative;height:min(68vh,620px);margin-right:-5vw;cursor:grab;touch-action:pan-y;user-select:none}
+.stage:active{cursor:grabbing}
+.stage canvas,.stage svg.fb{position:absolute;inset:0;width:100%;height:100%}
+.stage canvas{opacity:0;transition:opacity 1.2s ease}
+.stage.ready canvas{opacity:1}.stage.ready svg.fb{display:none}
+.stage .tag{position:absolute;left:0;top:0;display:grid;font-size:13px;line-height:1.3;color:#cfe0ff;padding:6px 12px 6px 22px;border:1px solid rgba(140,173,255,.45);border-radius:10px;background:rgba(10,27,70,.7);white-space:nowrap;text-decoration:none;opacity:0;transition:opacity .6s,border-color .2s,background .2s}
+.stage .tag:hover{border-color:var(--acc);background:rgba(10,27,70,.92)}
+.stage.ready .tag{opacity:1}
+.stage .tag::before{content:"";position:absolute;left:10px;top:12px;width:6px;height:6px;border-radius:50%;background:var(--acc)}
+.stage .tag b{color:#fff;font-weight:600}.stage .tag small{font-size:12.5px;color:#a9bde8}
+.hint{position:absolute;right:5vw;bottom:8px;font-size:13px;color:#8fa6dc;opacity:0;transition:opacity .6s}
+.stage.ready .hint{opacity:1}
+.fb .l{stroke:#cfe0ff;fill:rgba(140,173,255,.08);stroke-width:1.4}
+
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+.intro>*{animation:rise .9s cubic-bezier(.16,1,.3,1) both}
+.intro>:nth-child(2){animation-delay:.08s}.intro>:nth-child(3){animation-delay:.16s}.intro>:nth-child(4){animation-delay:.24s}.intro>:nth-child(5){animation-delay:.32s}.intro>:nth-child(6){animation-delay:.4s}
+
+.orgs{background:var(--sky2);color:#9fb3e0;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.06)}
+.orgs .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 40px;justify-content:space-between}
+.orgs span{font:700 clamp(15px,1.6vw,19px) Archivo,sans-serif;font-stretch:112%;color:#e3ebff;white-space:nowrap}
+.orgs small{font-size:14px}
+
+.filter{display:flex;flex-wrap:wrap;gap:8px}
+.filter button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;transition:background .2s,border-color .2s,transform .2s}
+.filter button:hover{border-color:var(--blue);transform:translateY(-1px)}
+.filter button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.proj{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--rule)}
+.proj:nth-of-type(even) figure{order:2}
+.proj[hidden]{display:none}
+.proj figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(12,23,48,.06),0 18px 48px -18px rgba(12,23,48,.28);aspect-ratio:16/10;border:1px solid var(--rule)}
+.proj figure img{width:100%;height:100%;object-fit:contain;transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.proj:hover figure img{transform:scale(1.03)}
+.proj .where{font-size:14.5px;color:var(--mute);margin:0 0 10px}
+.proj h3{margin-bottom:16px}
+.res{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:0 0 18px;padding:14px 18px;border-radius:12px;background:var(--tint)}
+.res strong{font:800 clamp(28px,3.2vw,42px)/1.05 Archivo,sans-serif;font-stretch:115%;color:var(--acc);white-space:nowrap}
+.res span{font-size:15px;color:var(--ink);line-height:1.4;flex:1 1 180px}
+.proj ul{margin:0 0 18px;padding-left:20px}
+.proj li{margin-bottom:8px}
+.proj li::marker{color:var(--blue)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:13px;padding:4px 11px;border-radius:999px;border:1px solid var(--rule);color:var(--mute)}
+
+.exp{background:var(--sky);color:#fff}
+.exp .lede{color:#b7c6ea}
+.job{display:grid;grid-template-columns:200px 28px minmax(0,1fr);gap:0 22px}
+.job time{color:#9fb3e0;font-size:15px;padding-top:4px;text-align:right}
+.job .dot{position:relative}
+.job .dot::before{content:"";position:absolute;left:13px;top:0;bottom:0;width:2px;background:rgba(140,173,255,.25)}
+.job .dot::after{content:"";position:absolute;left:6px;top:8px;width:16px;height:16px;border-radius:50%;background:var(--sky);border:3px solid var(--acc)}
+.job>div:last-child{padding-bottom:40px}
+.job h3{font-size:22px}
+.job h3 small{display:block;font:500 16px Inter,sans-serif;color:#bcd0ff;margin-top:5px}
+.job p{margin:12px 0 0;color:#dbe4fb;max-width:68ch}
+.mo{display:inline-block;margin-top:12px;font-size:13.5px;color:#9fb3e0}
+.mo i{display:inline-block;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc),#ffb27a);margin-right:10px;vertical-align:1px}
+
+.skills{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.sk{background:var(--paper);border:1px solid var(--rule);border-radius:14px;padding:24px;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.sk:hover{transform:translateY(-2px);box-shadow:0 14px 34px -18px rgba(12,23,48,.35)}
+.sk h3{font-size:18px;margin-bottom:12px}
+.sk div{display:flex;flex-wrap:wrap;gap:6px}
+.sk span{font-size:14px;padding:4px 10px;border-radius:8px;background:var(--tint)}
+.lang{display:flex;flex-wrap:wrap;gap:16px 40px;margin-top:32px}
+.lang div{flex:1 1 220px}
+.lang b{font:700 17px Archivo,sans-serif}
+.lang .m{height:6px;border-radius:3px;background:var(--rule);margin-top:8px;overflow:hidden}
+.lang .m i{display:block;height:100%;background:var(--blue)}
+.lang small{color:var(--mute);font-size:14px}
+
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,72px)}
+.edu{margin-top:28px}
+.edu div{padding:20px 0;border-top:1px solid var(--rule)}
+.edu h3{font-size:20px}
+.edu p{margin:6px 0 0;color:var(--mute)}
+.aw{list-style:none;padding:0;margin:28px 0 0}
+.aw li{padding:16px 0 16px 34px;border-top:1px solid var(--rule);position:relative}
+.aw li::before{content:"";position:absolute;left:4px;top:22px;width:12px;height:12px;border-radius:2px;transform:rotate(45deg);background:var(--acc)}
+.aw b{font-family:Archivo,sans-serif}
+
+footer{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);color:#fff}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
+footer h2{font-size:clamp(40px,6vw,80px);font-stretch:118%}
+footer p{color:#c9d6f5;max-width:56ch;font-size:17px}
+footer .c a{display:flex;justify-content:space-between;align-items:center;gap:16px;font:600 clamp(17px,1.8vw,21px) Archivo,sans-serif;padding:20px 0;border-bottom:1px solid rgba(255,255,255,.18);text-decoration:none;overflow-wrap:anywhere;transition:color .2s,padding .3s cubic-bezier(.2,.8,.2,1)}
+footer .c a:hover{color:var(--acc);padding-left:8px}
+footer .c a span{font-size:14px;font-family:Inter,sans-serif;color:#9fb3e0;font-weight:500}
+footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
+
+@media(max-width:960px){
+ header{min-height:0;padding-top:80px}
+ header .wrap,.two,footer .wrap{grid-template-columns:minmax(0,1fr)}
+ .stage{height:min(62vw,440px);margin:0;order:-1}
+ .proj,.proj:nth-of-type(even){grid-template-columns:minmax(0,1fr)}
+ .proj:nth-of-type(even) figure{order:0}
+ .skills{grid-template-columns:repeat(2,minmax(0,1fr))}
+ nav .links{display:none}
+}
+@media(max-width:640px){
+ .skills{grid-template-columns:minmax(0,1fr)}
+ .job{grid-template-columns:28px minmax(0,1fr);gap:0 14px}
+ .job time{grid-column:2;text-align:left;padding:0 0 4px}
+ .job .dot{grid-row:1/3;grid-column:1}
+ .stage{height:250px}
+ .stage .tag,.hint{display:none}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav id="nav" aria-label="Main">
+ <div class="wrap">
+  <a class="me" href="#top">Dhifan Kemal Akbar</a>
+  <div class="links"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
+  <a class="cta" href="#contact">Contact</a>
+ </div>
+</nav>
+
+<header id="top">
+ <div class="wrap">
+  <div class="intro">
+   <p class="hello"><i></i>Available now · Stuttgart, open to relocation</p>
+   <h1><span>Dhifan</span><span>Kemal Akbar</span></h1>
+   <div class="role">Aerospace engineer, M.Sc. TUM <b>·</b> certification, structures and human factors</div>
+   <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS and the Python tools that make engineering work faster.</p>
+   <div class="btns">
+    <a class="btn p" href="#work">See my projects</a>
+    <a class="btn" href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>LinkedIn</a>
+   </div>
+   <div class="facts">
+    <div><b>1.5 years</b>DLR, Airbus, Mubea</div>
+    <div><b>EASA CS-25</b>and SC Light-UAS</div>
+    <div><b>No sponsorship</b>needed for Germany</div>
+   </div>
+  </div>
+  <div class="stage" id="stage" role="img" aria-label="3D model of an airliner, drag to rotate">
+   <svg class="fb" viewBox="0 0 640 470" aria-hidden="true">
+    <path class="l" d="M320 30C334 30 340 52 341 80L343 330C343 370 336 410 328 444L320 456L312 444C304 410 297 370 297 330L299 80C300 52 306 30 320 30Z"/>
+    <path class="l" d="M299 168L70 268L66 284L299 236Z"/><path class="l" d="M341 168L570 268L574 284L341 236Z"/>
+    <rect class="l" x="196" y="190" width="22" height="64" rx="10"/><rect class="l" x="422" y="190" width="22" height="64" rx="10"/>
+    <path class="l" d="M302 382L222 420L222 432L304 414Z"/><path class="l" d="M338 382L418 420L418 432L336 414Z"/>
+   </svg>
+   <a class="tag" href="#p-thesis" data-p="0,0.8,-5.0"><b>Airbus Defence and Space</b><small>Cockpit displays</small></a>
+   <a class="tag" href="#p-sisal" data-p="0,1.0,1.6"><b>Safran challenge winner</b><small>Sisal-fibre cabin composite</small></a>
+   <a class="tag" href="#p-dlr" data-p="-2.3,-1.45,-2.7"><b>DLR</b><small>Sustainable aviation fuel, techno-economics</small></a>
+   <a class="tag" href="#experience" data-p="2.3,-1.45,-2.7"><b>Pertamina Hulu Energi</b><small>Engine maintenance, oil analysis</small></a>
+   <a class="tag" href="#experience" data-p="0,2.7,5.3"><b>Mubea Aerostructures</b><small>A320 configuration management</small></a>
+   <a class="tag" href="#p-dbf" data-p="6.5,1.0,1.6"><b>UAV teams</b><small>Winglets (+15% range), aerodynamics</small></a>
+   <span class="hint">Drag to rotate</span>
+  </div>
+ </div>
+</header>
+
+<section class="orgs" aria-label="Where I have worked and studied">
+ <div class="wrap">
+  <small>Worked and studied at</small>
+  <span>Airbus Defence and Space</span><span>DLR</span><span>Mubea Aerostructures</span><span>TU Munich</span><span>Pertamina</span>
+ </div>
+</section>
+
+<section class="band" id="work">
+ <div class="wrap">
+  <div class="head">
+   <div>
+    <h2>Selected projects</h2>
+    <p class="lede">Work from industry, research and student teams. Company code stays with the companies, so the figures come from my own project portfolio.</p>
+   </div>
+   <div class="filter" role="group" aria-label="Filter projects">
+    <button id="f-all" data-f="all" aria-pressed="true">All</button>
+    <button id="f-aero" data-f="aero" aria-pressed="false">Aerospace</button>
+    <button id="f-mech" data-f="mech" aria-pressed="false">Mechanical</button>
+    <button id="f-data" data-f="data" aria-pressed="false">Python and data</button>
+    <button id="f-lead" data-f="lead" aria-pressed="false">Leadership</button>
+   </div>
+  </div>
+  <div id="projects"></div>
+ </div>
+</section>
+
+<section class="band exp" id="experience">
+ <div class="wrap">
+  <div class="head"><div><h2>Experience</h2><p class="lede">About 1.5 years across aerospace and energy, most of it in Germany.</p></div></div>
+  <div id="tl"></div>
+ </div>
+</section>
+
+<section class="band" id="skills">
+ <div class="wrap">
+  <div class="head"><div><h2>Skills</h2><p class="lede">The tools and methods I use day to day.</p></div></div>
+  <div class="skills" id="sk"></div>
+  <div class="lang">
+   <div><b>English</b> <small>C1/C2, full master's in English</small><div class="m"><i style="width:92%"></i></div></div>
+   <div><b>German</b> <small>B1 course level, improving</small><div class="m"><i style="width:50%"></i></div></div>
+   <div><b>Indonesian</b> <small>native</small><div class="m"><i style="width:100%"></i></div></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="education" style="padding-top:0">
+ <div class="wrap two">
+  <div>
+   <h2>Education</h2>
+   <div class="edu">
+    <div><h3>M.Sc. Aerospace Engineering</h3><p>Technical University of Munich · 2023 to 2026. Thesis at Airbus Defence and Space (grade 1.7). Semester thesis on integrating a fuel cell powertrain into an aircraft design environment.</p></div>
+    <div><h3>B.Eng. Mechanical Engineering</h3><p>University of Indonesia · 2019 to 2023. Cum laude. First-author paper at the 7th IESC (2022).</p></div>
+    <div><h3>Exchange semester, Geo-Information Science</h3><p>University of Twente, Netherlands · 2021 to 2022. Remote sensing and spatial data analysis.</p></div>
+   </div>
+  </div>
+  <div>
+   <h2>Awards and leadership</h2>
+   <ul class="aw">
+    <li><b>Winner, Safran "Make Your Flight Sustainable Challenge"</b>, Paris 2023.</li>
+    <li><b>Most Outstanding Student</b>, University of Indonesia (2022), and Top 4 nationally, Indonesian Ministry of Education.</li>
+    <li><b>Top 3, ASEAN-Korea Youth Bridging Program</b>, Seoul (2022).</li>
+    <li><b>Secretary-General, Indonesia Model United Nations</b>: led 30 organisers and a 350-participant international conference.</li>
+    <li><b>Air Transport Scenario 2035+ with Airbus Operations</b>: three accessibility scenarios for passengers with reduced mobility, presented to senior Airbus stakeholders.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<footer class="band" id="contact">
+ <div class="wrap">
+  <div>
+   <h2>Let's talk.</h2>
+   <p>I'm looking for roles in airworthiness and certification, aircraft and cabin design, structures, systems engineering and mechanical design. I can start immediately and need no visa sponsorship for Germany.</p>
+  </div>
+  <div class="c">
+   <a href="mailto:dhifan.akbar16@gmail.com">dhifan.akbar16@gmail.com <span>Email</span></a>
+   <a href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener">linkedin.com/in/dhifanakbar <span>LinkedIn</span></a>
+  </div>
+ </div>
+ <div class="wrap"><small>© 2026 Dhifan Kemal Akbar · Stuttgart, Germany</small></div>
+</footer>
+
+<script>
+{
+const P=[
+ {t:"aero data",img:"thesis",alt:"Six cockpit engine display redesigns from the validation experiment, each scored by similarity to the tool's redesign",
+  h:"Automatic assessment of cockpit display design",w:"Master's thesis · Airbus Defence and Space · 2025 to 2026",
+  n:"9 of 29",r:"design rules can be checked automatically, where pilots and the tool agreed",
+  b:["Translated CS 25.1302 and 25.1321 guidance, Gestalt laws and Wickens' principles into 29 quantifiable, traceable acceptance criteria, with thresholds from two surveys (60 responses).","Built a Python computer vision pipeline (OpenCV, Tesseract) that detects display elements, scores them and proposes a revised display.","Validated it with 13 pilots and UAV operators."],
+  g:["CS-25","Human factors","Requirements","Python","OpenCV"]},
+ {t:"aero",img:"cert",alt:"Four routes to Means of Compliance, ordered by risk",
+  h:"Certification basis for a 650 kg unmanned helicopter",w:"Independent project · Oct 2026",
+  n:"MC0–MC9",r:"Means of Compliance mapped to every applicable requirement",
+  b:["Compared SC Light-UAS Medium Risk, High Risk and CS-27 for a SAIL IV unmanned helicopter and justified the deviation from the 600 kg limit.","Mapped crew interface, C2 link and flight requirements to an evidence package for the Design Verification Programme."],
+  g:["EASA","SORA","SC Light-UAS","Compliance"]},
+ {t:"mech aero",img:"fork",alt:"CATIA V5 render of the machined front fork foot for an electric racing motorbike",
+  h:"Front fork foot for an electric racing motorbike",w:"TUfast Moto Electric, MotoStudent 2025 · 2024 to 2025",
+  n:"Concept → part",r:"owned from topology optimisation to the machined component",
+  b:["Turned topology optimisation output into a machinable CATIA V5 design and verified it in ANSYS against the load cases before release.","Wrote a Python check of chain and sprocket strength when the dynamic simulation in Altair Inspire did not converge."],
+  g:["CATIA V5","ANSYS","Topology optimisation","DFMA"]},
+ {t:"data",img:"dlr",alt:"Hourly energy plots for concentrated solar power and storage, with resulting plant sizes and hydrogen costs for two countries",
+  h:"Solar fuel pathway model for sustainable aviation fuel",w:"German Aerospace Center (DLR) · 2026",
+  n:"5 h → <5 min",r:"solve time after I reformulated the storage equations",
+  b:["Built a concentrating solar power and thermal storage model in Python and Pyomo and integrated it into DLR's optimisation tool at 8,760-hour resolution.","Ran 12 techno-economic and life cycle scenarios across six locations; three sites came in below the EU e-fuel reference of €7.70/kg."],
+  g:["Pyomo","HiGHS","LCA","Techno-economics"]},
+ {t:"aero mech",img:"dbf",alt:"Holding the assembled UAV on the test field next to output from the aerodynamic performance script",
+  h:"Design, build and fly a UAV",w:"TUM practical module · 2024 to 2025",
+  n:"30",r:"aerofoil and wing cases evaluated in XFLR5 before the airframe was built",
+  b:["Wrote the Python aerodynamic performance script whose results fed the structures team.","Defined the data exchange between sub-teams, assembled the airframe and ran pre-flight checks in two flight test campaigns."],
+  g:["Aerodynamics","XFLR5","Flight test","Python"]},
+ {t:"mech lead",img:"hyperloop",alt:"Renders of the hyperloop pod shell from top, side, front and an open view showing the battery casing",
+  h:"Indonesia's first student hyperloop pod",w:"Co-team lead of 30 · University of Indonesia · 2022 to 2023",
+  n:"30",r:"team members co-led across chassis, levitation and brakes",
+  b:["Derived work packages and requirements from the competition rules, delivered the braking trade study and coordinated chassis and levitation interfaces.","Built the battery thermal casing and secured 4 sponsors and 3 partners."],
+  g:["Systems engineering","CFD","Team lead"]},
+ {t:"data",img:"airport",alt:"Platform overview: data sources feed sensor fusion, prediction and delivery stages",
+  h:"Airport passenger flow forecasting",w:"Airport innovation challenge, Doha · 2026",
+  n:"<66 ms",r:"response time of the fast XGBoost fallback model",
+  b:["Fused simulated flight, Wi-Fi, people-counter and camera data with a Kalman filter and 74 engineered features.","Paired an attention-based graph model with the fallback, validated against 8 baselines and served through FastAPI."],
+  g:["Machine learning","XGBoost","FastAPI"]},
+ {t:"aero lead",img:"sisal",alt:"The winning team at Safran headquarters in Paris and at the presentation in Jakarta",
+  h:"Sisal-fibre composite for cabin parts",w:"Winner, Safran \"Make Your Flight Sustainable Challenge\" · Paris 2023",
+  n:"−40%",r:"emissions, and about 70% lower cost, than carbon fibre for seat parts",
+  b:["Backed the concept with strength tests, thermal properties and a life cycle assessment.","Presented it to Boeing Indonesia's Country Manager."],
+  g:["Cabin","Materials","LCA"]},
+ {t:"mech lead",img:"wind",alt:"Autodesk Inventor stress analysis of the small wind turbine design",
+  h:"Small wind turbine, from thesis to start-up",w:"Bachelor's thesis and incubator start-up · University of Indonesia · 2022 to 2023",
+  n:"€20,000",r:"raised through 3 grants and 3 industry partners",
+  b:["Mapped wind suitability across Indonesia, then designed the turbine with CFD in ANSYS and structural analysis in Autodesk Inventor.","Built a prototype with a 2.5 m/s start-up wind speed and won 13 awards at 3 international exhibitions."],
+  g:["Autodesk Inventor","CFD","Founder"]}
+];
+document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id="p-${p.img}" data-t="${p.t}"><figure><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async"></figure><div><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div></article>`).join('');
+
+const J=[
+ ["Jan to Jul 2026","Student Researcher","German Aerospace Center (DLR)","Modelled a solar fuel pathway for sustainable aviation fuel in Python and Pyomo, cut solve time from an aborted five-hour run to under five minutes, and ran techno-economic and life cycle assessments across six locations.",7],
+ ["Jun 2025 to Feb 2026","Human Factors Intern and Master's Thesis","Airbus Defence and Space","Derived 29 acceptance criteria from CS-25 guidance, built a computer vision tool to check cockpit displays against them, and validated it with 13 pilots and UAV operators.",9],
+ ["Mar to Apr 2025","Working Student, Configuration Management","Mubea Aerostructures","Automated validation of incoming A320 design data with Python and CATIA V5 macros, built customer DMUs, and supported change processes in an EN 9100-certified, LBA-approved organisation.",2],
+ ["Jul to Sep 2022","Engineering Intern","Pertamina Hulu Energi, Indonesia","Trended three years of helicopter engine oil analysis data and presented a revised condition-based maintenance interval to senior stakeholders.",3]
+];
+document.getElementById('tl').innerHTML=J.map(j=>`<div class="job"><time>${j[0]}</time><div class="dot"></div><div><h3>${j[1]}<small>${j[2]}</small></h3><p>${j[3]}</p><span class="mo"><i style="width:${j[4]*16}px"></i>${j[4]} months</span></div></div>`).join('');
+
+const S=[
+ ["Certification and regulation",["EASA CS-25","CS 25.1302 / 25.1321","SORA","SC Light-UAS","Means of Compliance","Conformity documentation","EN 9100"]],
+ ["Design and analysis",["CATIA V5","ANSYS Workbench","ANSYS Fluent","Altair Inspire","Autodesk Inventor","Fusion","XFLR5","FEA","Topology optimisation","DFMA"]],
+ ["Systems and requirements",["Requirements traceability","Acceptance criteria","Trade studies","Interface coordination","Human factors evaluation"]],
+ ["Programming and data",["Python","NumPy / SciPy","Pyomo","OpenCV","XGBoost","FastAPI","VBA","Git","Excel"]],
+ ["Configuration and PLM",["Configuration management","Change process","DMU build","Configuration-difference analysis"]],
+ ["Projects and people",["Work packages and planning","Budgets up to €20,000","Sponsor negotiation","Presenting to leadership","Leading teams of 30"]]
+];
+document.getElementById('sk').innerHTML=S.map(s=>`<div class="sk"><h3>${s[0]}</h3><div>${s[1].map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+
+const bs=[...document.querySelectorAll('.filter button')],rows=[...document.querySelectorAll('.proj')];
+bs.forEach(b=>b.addEventListener('click',()=>{
+ bs.forEach(x=>x.setAttribute('aria-pressed',x===b));
+ const f=b.dataset.f;
+ rows.forEach(r=>r.hidden=!(f==='all'||r.dataset.t.split(' ').includes(f)));
+}));
+
+const nav=document.getElementById('nav');
+const onScroll=()=>nav.classList.toggle('solid',scrollY>40);
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* 3D aircraft: loaded only when WebGL works; the SVG stays as fallback */
+const stage=document.getElementById('stage');
+const hasGL=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
+if(hasGL){
+ const s=document.createElement('script');
+ s.src='js/three.min.js';
+ s.onload=()=>{try{plane()}catch(e){console.error(e)}};
+ document.body.appendChild(s);
+}
+function plane(){
+ const T=THREE,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
+ R.setPixelRatio(Math.min(devicePixelRatio,1.75));
+ stage.prepend(R.domElement);
+ const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,0.1,200);
+ scene.add(new T.HemisphereLight(0xcfe0ff,0x0a1b46,0.9));
+ const sun=new T.DirectionalLight(0xffffff,0.9);sun.position.set(6,10,8);scene.add(sun);
+ const body=new T.MeshStandardMaterial({color:0x5d8bff,transparent:true,opacity:0.18,roughness:0.4,metalness:0.1,side:T.DoubleSide,depthWrite:false});
+ const edge=new T.LineBasicMaterial({color:0xd6e4ff,transparent:true,opacity:0.9});
+ const soft=new T.LineBasicMaterial({color:0x8cadff,transparent:true,opacity:0.35});
+ const ac=new T.Group();
+ const add=(geo,thr=22)=>{const m=new T.Mesh(geo,body);m.add(new T.LineSegments(new T.EdgesGeometry(geo,thr),edge));ac.add(m);return m};
+ // fuselage: nose at -z, tail at +z
+ const L=12,pts=[];
+ for(let i=0;i<=40;i++){const u=i/40;let r;
+  if(u<0.14)r=0.78*Math.sqrt(Math.max(0,1-((0.14-u)/0.14)**2));else if(u<0.72)r=0.78;else r=0.78*(1-((u-0.72)/0.28)**1.4)*0.85+0.06;
+  pts.push(new T.Vector2(Math.max(r,0.001),u*L-L/2))}
+ const fus=add(new T.LatheGeometry(pts,24),30);fus.rotation.x=Math.PI/2;
+ for(let i=0;i<9;i++){const g=new T.BufferGeometry().setFromPoints(new T.EllipseCurve(0,0,0.79,0.79).getPoints(32));const l=new T.LineLoop(g,soft);l.position.z=-3+i*0.75;ac.add(l)}
+ // planform shape: x = span, y = -chord (maps to +z, i.e. aft, after rotateX)
+ const wing=(span,root,tip,sweep,th,sd)=>{const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(span,-sweep);sh.lineTo(span,-sweep-tip);sh.lineTo(0,-root);sh.closePath();
+  const g=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateX(-Math.PI/2);if(sd<0)g.scale(-1,1,1);return g};
+ // side shape: x measured forward from aft point (maps to -z after rotateY)
+ const side=(pts,th)=>{const sh=new T.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateY(Math.PI/2);return g};
+ [1,-1].forEach(sd=>{
+  const w=add(wing(6,2.6,0.8,2.6,0.14,sd));w.position.set(sd*0.5,-0.35,-1.4);w.rotation.z=sd*0.07;
+  const h=add(wing(2.3,1.3,0.5,1.1,0.08,sd));h.position.set(sd*0.2,0.15,3.8);h.rotation.z=sd*0.05;
+  const wl=add(side([[0,0],[0.8,0],[0.4,0.9],[0.05,0.9]],0.05));wl.position.set(sd*6.5-0.025,0.07,2.0);
+  const n=add(new T.CylinderGeometry(0.42,0.34,1.9,20,1,true),40);n.rotation.x=Math.PI/2;n.position.set(sd*2.3,-0.95,-1.9);
+  const fan=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0xff6a13,transparent:true,opacity:0.55,side:T.DoubleSide}));fan.position.set(sd*2.3,-0.95,-2.84);ac.add(fan);
+  const py=add(new T.BoxGeometry(0.1,0.45,1.2));py.position.set(sd*2.3,-0.55,-1.5);
+ });
+ const fin=add(side([[0,0],[2.4,0],[0.8,2.3],[0.05,2.3]],0.1));fin.position.set(-0.05,0.5,5.8);
+ const cg=new T.Mesh(new T.TorusGeometry(0.3,0.045,8,32),new T.MeshBasicMaterial({color:0xff6a13}));cg.position.set(0,0.9,-0.2);cg.rotation.x=Math.PI/2;ac.add(cg);
+ ac.rotation.order='YXZ';scene.add(ac);
+ const grid=new T.GridHelper(44,44,0x5d8bff,0x2c4b9a);grid.material.transparent=true;grid.material.opacity=0.22;grid.position.y=-3.2;scene.add(grid);
+ const tags=[...stage.querySelectorAll('.tag')].map(el=>({el,v:new T.Vector3(...el.dataset.p.split(',').map(Number))}));
+ let w=1,h=1,yaw=-2.2,drag=null,tx=0,ty=0,run=true;const t0=performance.now();
+ const size=()=>{w=stage.clientWidth||1;h=stage.clientHeight||1;R.setSize(w,h,false);cam.aspect=w/h;const d=w<700?19:16.5;cam.position.set(0,d*0.32,d);cam.lookAt(0,-0.3,0);cam.updateProjectionMatrix();if(reduce)frame(performance.now())};
+ const ro=new ResizeObserver(size);ro.observe(stage);
+ stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw}});
+ const end=()=>drag=null;addEventListener('pointerup',end);addEventListener('pointercancel',end);
+ addEventListener('pointermove',e=>{
+  if(drag){yaw=drag.y+(e.clientX-drag.x)/w*4;if(reduce)frame(performance.now())}
+  if(e.pointerType==='mouse'){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}
+ },{passive:true});
+ const v=new T.Vector3();
+ function frame(t){
+  const s=(t-t0)/1000,m=reduce?0:1;
+  if(!drag)yaw+=0.0022*m;
+  ac.rotation.y=yaw;
+  ac.rotation.x=0.06+ty*0.12*m+Math.sin(s*0.8)*0.025*m;
+  ac.rotation.z=(Math.sin(s*0.6)*0.05-tx*0.1)*m;
+  ac.position.y=Math.sin(s*0.9)*0.18*m;
+  cg.scale.setScalar(1+Math.sin(s*3)*0.12*m);
+  R.render(scene,cam);
+  ac.updateMatrixWorld();
+  tags.forEach(o=>{v.copy(o.v).applyMatrix4(ac.matrixWorld).project(cam);const tw=o.el.offsetWidth/2+6,th=o.el.offsetHeight/2+6;const x=Math.min(w-tw,Math.max(tw,(v.x*.5+.5)*w)),y=Math.min(h-th,Math.max(th,(-v.y*.5+.5)*h));o.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
+ }
+ let raf=0;
+ const loop=()=>{cancelAnimationFrame(raf);const f=t=>{frame(t);if(run&&!reduce)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
+ const io=new IntersectionObserver(es=>{run=es[0].isIntersecting;if(run)loop()});io.observe(stage);
+ size();loop();
+ stage.classList.add('ready');
+}
+}
+</script>
+</body>
+</html>
