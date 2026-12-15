@@ -4,10 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dhifan Kemal Akbar</title>
-<meta name="claude:search" content="Personal portfolio website of an aerospace engineer. A deep blueprint-blue hero shows a slowly turning 3D wireframe airliner beside the name and role, followed by illustrated project case studies that can be filtered by field, an experience timeline, skills, education and contact links. Similar to an engineering CV site or online résumé.">
+<meta name="claude:search" content="Personal portfolio website of an aerospace engineer. A deep blueprint-blue hero shows a slowly turning 3D wireframe airliner beside the name and role, followed by illustrated project case studies that can be filtered by field, a gallery of CAD drawings and analysis work, an experience timeline, skills, education and contact links. Similar to an engineering CV site or online résumé.">
 <meta name="description" content="Dhifan Kemal Akbar, M.Sc. Aerospace Engineering (TUM). Certification, structures, human factors and engineering data. Based in Stuttgart, available immediately.">
 <meta property="og:title" content="Dhifan Kemal Akbar, aerospace engineer">
 <meta property="og:description" content="Certification, structures, human factors and the Python tools that make engineering faster. M.Sc. TUM, based in Stuttgart.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dhifanakbar1.github.io/">
+<meta property="og:image" content="https://dhifanakbar1.github.io/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Dhifan Kemal Akbar, aerospace engineer, with a blueprint drawing of an airliner">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://dhifanakbar1.github.io/img/og.jpg">
 <meta name="theme-color" content="#0a1b46">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -145,6 +153,27 @@ header p.sum{max-width:50ch;color:#c9d6f5;margin:0 0 28px;font-size:17px}
 .aw li::before{content:"";position:absolute;left:4px;top:22px;width:12px;height:12px;border-radius:2px;transform:rotate(45deg);background:var(--acc)}
 .aw b{font-family:Archivo,sans-serif}
 
+
+.gal-sec{padding-top:0}
+.gal h3{font-size:20px;margin:36px 0 16px}
+.gal h3:first-child{margin-top:0}
+.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.gi{all:unset;box-sizing:border-box;cursor:zoom-in;display:flex;flex-direction:column;background:var(--paper);border:1px solid var(--rule);border-radius:12px;overflow:hidden;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.gi:hover{transform:translateY(-2px);box-shadow:0 14px 34px -18px rgba(12,23,48,.35)}
+.gi:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.gi span.ph{display:block;aspect-ratio:16/10;background:#fff;border-bottom:1px solid var(--rule);overflow:hidden}
+.gi img{width:100%;height:100%;object-fit:contain;transition:transform .6s cubic-bezier(.16,1,.3,1)}
+.gi:hover img{transform:scale(1.03)}
+.gi b{display:block;padding:14px 16px 2px;font:700 16px/1.3 Archivo,sans-serif}
+.gi small{display:block;padding:0 16px 16px;color:var(--mute);font-size:14px;line-height:1.45}
+dialog#lb{border:0;padding:0;background:transparent;max-width:min(1400px,94vw);width:100%;color:#fff}
+dialog#lb::backdrop{background:rgba(4,10,28,.88)}
+dialog#lb img{width:100%;max-height:78vh;object-fit:contain;background:#fff;border-radius:10px}
+dialog#lb p{margin:12px 4px 0;font-size:15px}
+dialog#lb button{position:absolute;top:-6px;right:0;min-width:44px;min-height:44px;border:0;border-radius:50%;background:var(--acc);color:#111;font:700 22px/1 Inter,sans-serif;cursor:pointer}
+dialog#lb .in{position:relative;padding-top:48px}
+@media(max-width:960px){.gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.gg{grid-template-columns:minmax(0,1fr)}}
 footer{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);color:#fff}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
 footer h2{font-size:clamp(40px,6vw,80px);font-stretch:118%}
@@ -179,7 +208,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <nav id="nav" aria-label="Main">
  <div class="wrap">
   <a class="me" href="#top">Dhifan Kemal Akbar</a>
-  <div class="links"><a href="#work">Projects</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
+  <div class="links"><a href="#work">Projects</a><a href="#more">CAD and more</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
   <a class="cta" href="#contact">Contact</a>
  </div>
 </nav>
@@ -245,6 +274,13 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  </div>
 </section>
 
+<section class="band gal-sec" id="more">
+ <div class="wrap">
+  <div class="head"><div><h2>More from my portfolio</h2><p class="lede">CAD drawings, analysis and field work from university and internships. Click any picture to see it larger.</p></div></div>
+  <div class="gal" id="gal"></div>
+ </div>
+</section>
+
 <section class="band exp" id="experience">
  <div class="wrap">
   <div class="head"><div><h2>Experience</h2><p class="lede">About 1.5 years across aerospace and energy, most of it in Germany.</p></div></div>
@@ -300,6 +336,8 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  </div>
  <div class="wrap"><small>© 2026 Dhifan Kemal Akbar · Stuttgart, Germany</small></div>
 </footer>
+
+<dialog id="lb" aria-label="Enlarged picture"><div class="in"><button id="lb-x" aria-label="Close">×</button><img id="lb-img" alt=""><p id="lb-cap"></p></div></dialog>
 
 <script>
 {
@@ -369,6 +407,32 @@ const S=[
  ["Projects and people",["Work packages and planning","Budgets up to €20,000","Sponsor negotiation","Presenting to leadership","Leading teams of 30"]]
 ];
 document.getElementById('sk').innerHTML=S.map(s=>`<div class="sk"><h3>${s[0]}</h3><div>${s[1].map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+
+
+const G=[
+ ["CAD and design",[
+  ["knife","Swiss pocket knife","Design, strength analysis and manufacturability report, with the exploded assembly of every part."],
+  ["shelf","Design project: technical drawings","Part and assembly drawings with the 3D model, prepared to drawing standards."],
+  ["cage","Autonomous smart chicken cage","Automatic feeding, temperature control and waste system, with an Arduino Uno controller and thermal simulation."],
+  ["coffee","Coffee machine for production","Manufacturing process per part, bill of materials, supply chain, cost engineering and quality assurance."],
+  ["chain","Chain drive for the TUfast racing bike","Chain and sprockets modelled from sketch and simulated in Altair Inspire, then checked in Python."],
+  ["plumbing","Plumbing installation survey","On-site measurement of a building's plumbing, drawn up as a hand-made mechanical drawing."]]],
+ ["Analysis and research",[
+  ["redesign","Automatic cockpit display redesign","The thesis tool's redesign step, raising a display's rule compliance to 87.2%."],
+  ["windmap","Wind turbine siting maps for Indonesia","Bachelor's thesis: multi-criteria suitability maps for horizontal and vertical axis turbines."],
+  ["cfd","Turbine CFD and solar siting","Pressure and velocity around the proposed turbine in ANSYS, next to a solar suitability map."],
+  ["soap","Engine oil analysis at Pertamina","Three years of spectrometric oil analysis trends used to propose a condition-based maintenance interval."],
+  ["gis1","Urban GIS mapping, University of Twente","Walkability and land cover maps built in QGIS and ArcGIS."],
+  ["gis2","Satellite image classification","Random forest land cover classification of Mumbai from satellite imagery."]]],
+ ["Beyond the desk",[
+  ["aviation","Entrepreneurship, flight simulator and airport visit","TUM: a business idea taken to prototype, simulator take-off and landing, and airport operations."],
+  ["mun","Indonesia Model United Nations","As Secretary-General, ran a 350-participant international conference."]]]
+];
+document.getElementById('gal').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="gg">${g[1].map(i=>`<button class="gi" type="button" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
+const lb=document.getElementById('lb'),lbi=document.getElementById('lb-img'),lbc=document.getElementById('lb-cap');
+document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;const im=b.querySelector('img');lbi.src=im.src;lbi.alt=im.alt;lbc.textContent=b.querySelector('b').textContent+'. '+b.querySelector('small').textContent;if(lb.showModal)lb.showModal();else lb.setAttribute('open','')});
+document.getElementById('lb-x').addEventListener('click',()=>lb.close());
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
 const bs=[...document.querySelectorAll('.filter button')],rows=[...document.querySelectorAll('.proj')];
 bs.forEach(b=>b.addEventListener('click',()=>{
