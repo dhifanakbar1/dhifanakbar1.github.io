@@ -400,7 +400,7 @@ document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id
 const J=[
  ["Jan to Jul 2026","Student Researcher","German Aerospace Center (DLR)","Modelled a solar fuel pathway for sustainable aviation fuel in Python and Pyomo, cut solve time from an aborted five-hour run to under five minutes, and ran techno-economic and life cycle assessments across six locations.",7],
  ["Jun 2025 to Feb 2026","Human Factors Intern and Master's Thesis","Airbus Defence and Space","Derived 29 acceptance criteria from CS-25 guidance, built a computer vision tool to check cockpit displays against them, and validated it with 13 pilots and UAV operators.",9],
- ["Mar to Apr 2025","Working Student, Configuration Management","Mubea Aerostructures","Automated validation of incoming A320 design data with Python and CATIA V5 macros, built customer DMUs, and supported change processes in an EN 9100-certified, LBA-approved organisation.",2],
+ ["Mar to Apr 2025","Working Student, Configuration Management","Mubea Aerostructures","Automated validation of incoming A320 design data with Python and CATIA V5 macros and supported change processes in an EN 9100-certified, LBA-approved organisation.",2],
  ["Jul to Sep 2022","Engineering Intern","Pertamina Hulu Energi, Indonesia","Trended three years of helicopter engine oil analysis data and presented a revised condition-based maintenance interval to senior stakeholders.",3]
 ];
 document.getElementById('tl').innerHTML=J.map(j=>`<div class="job"><time>${j[0]}</time><div class="dot"></div><div><h3>${j[1]}<small>${j[2]}</small></h3><p>${j[3]}</p><span class="mo"><i style="width:${j[4]*16}px"></i>${j[4]} months</span></div></div>`).join('');
@@ -410,7 +410,7 @@ const S=[
  ["Design and analysis",["CATIA V5","ANSYS Workbench","ANSYS Fluent","Altair Inspire","Autodesk Inventor","Fusion","XFLR5","FEA","Topology optimisation","DFMA"]],
  ["Systems and requirements",["Requirements traceability","Acceptance criteria","Trade studies","Interface coordination","Human factors evaluation"]],
  ["Programming and data",["Python","NumPy / SciPy","Pyomo","OpenCV","XGBoost","FastAPI","VBA","Git","Excel"]],
- ["Configuration and PLM",["Configuration management","Change process","DMU build","Configuration-difference analysis"]],
+ ["Configuration and PLM",["Configuration management","Change process","Configuration-difference analysis"]],
  ["Projects and people",["Work packages and planning","Budgets up to €20,000","Sponsor negotiation","Presenting to leadership","Leading teams of 30"]]
 ];
 document.getElementById('sk').innerHTML=S.map(s=>`<div class="sk"><h3>${s[0]}</h3><div>${s[1].map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
