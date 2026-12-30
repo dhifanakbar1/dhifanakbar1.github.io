@@ -56,6 +56,18 @@
   sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
   scene.add(sun);
 
+  // sky environment for reflections: a small cube map painted like the Munich sky (blue zenith, hazy horizon, pale ground)
+  const envCube = (() => {
+    const face = kind => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d');
+      if (kind === 'top') { x.fillStyle = '#6f97c4'; x.fillRect(0, 0, 64, 64); }
+      else if (kind === 'bot') { x.fillStyle = '#8d8f90'; x.fillRect(0, 0, 64, 64); }
+      else { const g = x.createLinearGradient(0, 0, 0, 64); g.addColorStop(0, '#7aa0c8'); g.addColorStop(0.46, '#dfe7ee'); g.addColorStop(0.5, '#c8cdd0'); g.addColorStop(1, '#8d8f90'); x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        x.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 5; i++) { x.beginPath(); x.ellipse(rnd(0, 64), rnd(8, 24), rnd(6, 14), rnd(2, 4), 0, 0, 7); x.fill(); } }
+      return c; };
+    const t = new T.CubeTexture([face('s'), face('s'), face('top'), face('bot'), face('s'), face('s')]);
+    t.encoding = T.sRGBEncoding; t.needsUpdate = true; return t;
+  })();
+  scene.environment = envCube;
   const GROUND_Y = -1.75;
   const parts = [];       // realistic meshes that turn into blueprint
   const structMats = [];  // blueprint-only line materials
@@ -67,7 +79,8 @@
     m.castShadow = o.cast !== false; m.receiveShadow = true;
     const e = new T.LineSegments(new T.EdgesGeometry(geo, o.thr ?? 24), edgeMat());
     m.add(e);
-    parts.push({ mat, base: mat.color.clone(), edge: e.material, map: mat.map, grp: o.grp || null, metal: mat.metalness });
+    m.userData.grp = o.grp || null; m.userData.part = true; mat.envMapIntensity = 0.4;
+    parts.push({ mat, base: mat.color.clone(), edge: e.material, map: mat.map, grp: o.grp || null, metal: mat.metalness, env: 1 });
     return m;
   }
   function realMesh(geo, mat, cast = false) { const m = new T.Mesh(geo, mat); m.receiveShadow = true; m.castShadow = cast; if (!realMats.includes(mat)) { mat.transparent = true; realMats.push(mat); } return m; }
@@ -95,12 +108,21 @@
   flat(1600, 1600, grassMat, 0, 0, -0.02);
   const apronTex = canvasTex(1024, 1024, (x, w, h) => {
     const n = 10, s = w / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 178 + Math.random() * 14; x.fillStyle = `rgb(${v + 4},${v + 2},${v - 2})`; x.fillRect(i * s, j * s, s, s); }
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 158 + Math.random() * 14; x.fillStyle = `rgb(${v + 4},${v + 2},${v - 2})`; x.fillRect(i * s, j * s, s, s); }
     noise(x, w, h, 12000, '255,255,255', .06); noise(x, w, h, 12000, '30,30,30', .07);
     for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(40,38,36,${rnd(.04, .12)})`; x.beginPath(); x.ellipse(rnd(0, w), rnd(0, h), rnd(10, 60), rnd(6, 30), rnd(0, 3), 0, 7); x.fill(); }
     x.strokeStyle = 'rgba(70,68,64,.5)'; x.lineWidth = 2; for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke(); x.beginPath(); x.moveTo(0, i * s); x.lineTo(w, i * s); x.stroke(); }
   }, [18, 14]);
-  const apronMat = new T.MeshStandardMaterial({ map: apronTex, roughness: .9 });
+  // procedural height field -> normal map and roughness map (darker = smoother: damp patches that reflect the sky)
+  const NM = 256, hgt = new Float32Array(NM * NM);
+  for (let o = 0; o < 4; o++) { const f = 4 << o, amp = 1 / (o + 1), g = []; for (let i = 0; i <= f; i++) { g.push([]); for (let j = 0; j <= f; j++) g[i].push(Math.random()); }
+    for (let y = 0; y < NM; y++) for (let x = 0; x < NM; x++) { const fx = x / NM * f, fy = y / NM * f, i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, uu = u * u * (3 - 2 * u), vv = v * v * (3 - 2 * v);
+      hgt[y * NM + x] += amp * ((g[i][j] * (1 - uu) + g[i + 1][j] * uu) * (1 - vv) + (g[i][j + 1] * (1 - uu) + g[i + 1][j + 1] * uu) * vv); } }
+  const apronNormal = canvasTex(NM, NM, (x) => { const d = x.createImageData(NM, NM); for (let y = 0; y < NM; y++) for (let X = 0; X < NM; X++) { const h = (a, b) => hgt[((b + NM) % NM) * NM + (a + NM) % NM]; const dx = (h(X + 1, y) - h(X - 1, y)) * 3, dy = (h(X, y + 1) - h(X, y - 1)) * 3; const l = Math.hypot(dx, dy, 1), k = (y * NM + X) * 4; d.data[k] = (-dx / l * .5 + .5) * 255; d.data[k + 1] = (-dy / l * .5 + .5) * 255; d.data[k + 2] = (1 / l * .5 + .5) * 255; d.data[k + 3] = 255; } x.putImageData(d, 0, 0); }, [18, 14]);
+  apronNormal.encoding = T.LinearEncoding;
+  const apronRough = canvasTex(512, 512, (x, w, h) => { x.fillStyle = 'rgb(225,225,225)'; x.fillRect(0, 0, w, h); for (let i = 0; i < 14; i++) { const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(70,70,70,.9)'); g.addColorStop(1, 'rgba(70,70,70,0)'); x.save(); x.translate(rnd(0, w), rnd(0, h)); x.scale(rnd(30, 90), rnd(14, 40)); x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, 7); x.fill(); x.restore(); } noise(x, w, h, 6000, '255,255,255', .08); }, [3, 2.5]);
+  apronRough.encoding = T.LinearEncoding;
+  const apronMat = new T.MeshStandardMaterial({ map: apronTex, normalMap: apronNormal, normalScale: new T.Vector2(0.6, 0.6), roughnessMap: apronRough, roughness: 1, envMapIntensity: 0.55 });
   flat(180, 140, apronMat, 0, -4, 0.0);
   const asphalt = new T.MeshStandardMaterial({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#3d4044'; x.fillRect(0, 0, w, h); noise(x, w, h, 6000, '200,200,200', .08); }, [60, 4]), roughness: .95 });
   flat(600, 12, asphalt, 0, -80, 0.01);   // taxiway
@@ -183,6 +205,34 @@
   [[120, -60, 90, 10, 24], [-130, -55, 60, 8, 20], [210, -70, 50, 14, 30], [-60, -150, 120, 6, 16]].forEach(([x, z, w, h, d]) => { const b = realMesh(new T.BoxGeometry(w, h, d), farMat, true); b.position.set(x, GROUND_Y + h / 2, z); real.add(b); const g = realMesh(new T.BoxGeometry(w * .96, h * .35, d + .1), glassMat); g.position.set(x, GROUND_Y + h * .6, z); real.add(g); });
   { const t = realMesh(new T.CylinderGeometry(1.6, 2.2, 34, 12), farMat, true); t.position.set(-95, GROUND_Y + 17, -70); real.add(t); const c = realMesh(new T.CylinderGeometry(4.2, 3.2, 4, 12), glassMat, true); c.position.set(-95, GROUND_Y + 36, -70); real.add(c); }
 
+  // ambient occlusion under the aircraft and along the hangar base: soft dark gradients on the ground
+  const blob = canvasTex(256, 256, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, 'rgba(0,0,0,.55)'); g.addColorStop(.55, 'rgba(0,0,0,.22)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  { const m = realMesh(new T.PlaneGeometry(9, 17), new T.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(0, GROUND_Y + 0.02, -0.3); real.add(m);
+    const m2 = realMesh(new T.PlaneGeometry(17, 4.5), m.material); m2.rotation.x = -Math.PI / 2; m2.position.set(0, GROUND_Y + 0.021, -2.6); real.add(m2);
+    const band = canvasTex(8, 64, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,.35)'); g.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+    const m3 = realMesh(new T.PlaneGeometry(70, 3), new T.MeshBasicMaterial({ map: band, transparent: true, depthWrite: false })); m3.rotation.x = -Math.PI / 2; m3.position.set(0, GROUND_Y + 0.022, -30.6); real.add(m3); }
+  // dust motes drifting in the sunlight
+  const dust = (() => { const n = small ? 220 : 420, pos = new Float32Array(n * 3); for (let i = 0; i < n; i++) { pos[i * 3] = rnd(-22, 30); pos[i * 3 + 1] = GROUND_Y + rnd(0.2, 9); pos[i * 3 + 2] = rnd(-30, 18); }
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(pos, 3));
+    const spr = canvasTex(32, 32, (x) => { const r = x.createRadialGradient(16, 16, 0, 16, 16, 16); r.addColorStop(0, 'rgba(255,248,230,1)'); r.addColorStop(1, 'rgba(255,248,230,0)'); x.fillStyle = r; x.fillRect(0, 0, 32, 32); });
+    const mat = new T.PointsMaterial({ map: spr, size: 0.09, transparent: true, opacity: .55, depthWrite: false, blending: T.AdditiveBlending }); realMats.push(mat); mat.userData.max = .55;
+    const pts = new T.Points(g, mat); real.add(pts); return pts; })();
+  // volumetric light: soft additive shafts slanting down from the sun across the apron
+  { const sh = canvasTex(64, 256, (x, w, h) => { const g = x.createLinearGradient(0, 0, w, 0); g.addColorStop(0, 'rgba(255,240,215,0)'); g.addColorStop(.5, 'rgba(255,240,215,1)'); g.addColorStop(1, 'rgba(255,240,215,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); const v = x.createLinearGradient(0, 0, 0, h); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(.35, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,1)'); x.globalCompositeOperation = 'destination-out'; x.fillStyle = v; x.fillRect(0, 0, w, h); });
+    const mat = new T.MeshBasicMaterial({ map: sh, transparent: true, opacity: .07, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, fog: false }); realMats.push(mat); mat.userData.max = .07;
+    [[-14, -14, 5], [-4, -18, 7], [8, -16, 4], [18, -10, 6], [-20, 2, 5]].forEach(([x, z, w]) => { const m = new T.Mesh(new T.PlaneGeometry(w, 40), mat); m.position.set(x + 9, GROUND_Y + 16, z + 6); m.rotation.set(0.35, 0.6, 0.5); real.add(m); }); }
+  // tree line around the airfield (low detail, far away)
+  { const n = small ? 500 : 900, geo = new T.DodecahedronGeometry(4, 0), mat = new T.MeshStandardMaterial({ color: lin('#34502e'), roughness: 1, flatShading: true }); realMats.push(mat);
+    const im = new T.InstancedMesh(geo, mat, n), d = new T.Object3D();
+    for (let i = 0; i < n; i++) { const side = i % 3; let x, z; if (side === 0) { x = rnd(-420, 420); z = rnd(-330, -270); } else if (side === 1) { x = rnd(-330, -270); z = rnd(-300, 200); } else { x = rnd(150, 420); z = rnd(-330, -150); }
+      const sc = rnd(0.8, 1.5); d.position.set(x, GROUND_Y + 3.6 * sc, z); d.scale.set(sc * rnd(0.8, 1.2), sc * rnd(1, 1.4), sc * rnd(0.8, 1.2)); d.rotation.y = rnd(0, 6); d.updateMatrix(); im.setMatrixAt(i, d.matrix); }
+    real.add(im); }
+  // Munich-style terminal centre with a white tensile membrane roof, far in the background
+  { const mm = new T.MeshStandardMaterial({ color: lin('#f4f5f6'), roughness: .5, side: T.DoubleSide }); realMats.push(mm);
+    for (let k = 0; k < 5; k++) { const g = new T.CylinderGeometry(9, 9, 16, 18, 1, true, -Math.PI / 2, Math.PI); const m = new T.Mesh(g, mm); m.rotation.z = Math.PI / 2; m.scale.set(0.45, 1, 1); m.position.set(150 + k * 17, GROUND_Y + 13, -95); real.add(m); }
+    const base = realMesh(new T.BoxGeometry(92, 13, 22), glassMat0(), true); base.position.set(184, GROUND_Y + 6.5, -95); real.add(base); }
+  function glassMat0() { const m = new T.MeshStandardMaterial({ color: lin('#8fa3b4'), roughness: .2, metalness: .5 }); return m; }
+
   /* ---------- A380 in Lufthansa-style colours (generic, no logo) ---------- */
   const ac = new T.Group(); scene.add(ac);
   const L = 14, RAD = 0.74, YS = 1.2;
@@ -222,10 +272,18 @@
   };
   const nose = fsec(0, 10, 'cockpit'), cabin = fsec(10, 52, 'cabin'), tail = fsec(52, 72, 'tail');
   { const f = part(new T.SphereGeometry(1, 28, 14), '#e9ecef', { rough: .35, thr: 60, grp: 'cabin' }); f.scale.set(1.0, 0.45, 3.6); f.position.set(0, -0.62, 0.2); ac.add(f); }
-  { const p = []; for (let z = -4.8; z <= 4.6; z += 0.8) { const n = 28; for (let k = 0; k < n; k++) { const a = k / n * 6.283, b = (k + 1) / n * 6.283; p.push(V(Math.sin(a) * RAD * 1.002, Math.cos(a) * RAD * YS * 1.002, z), V(Math.sin(b) * RAD * 1.002, Math.cos(b) * RAD * YS * 1.002, z)); } }
-    for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283; p.push(V(Math.sin(a) * RAD, Math.cos(a) * RAD * YS, -5.2), V(Math.sin(a) * RAD, Math.cos(a) * RAD * YS, 4.8)); }
-    p.push(V(-RAD, 0.05, -5.2), V(RAD, 0.05, -5.2), V(-RAD, 0.05, 4.8), V(RAD, 0.05, 4.8));
-    lines(p, 0.4, ac); }
+  // windows and doors drawn on the skin (blueprint only)
+  { const p = [], radAt = z => { const u = (z + L / 2) / L; let r; if (u < 0.13) r = RAD * Math.pow(Math.sin((u / 0.13) * Math.PI / 2), 0.6); else if (u < 0.7) r = RAD; else r = RAD * (1 - Math.pow((u - 0.7) / 0.3, 1.6)) * 0.9 + 0.08; return r; };
+    const on = (z, a, k = 1.004) => { const r = radAt(z) * k; return V(Math.sin(a) * r, Math.cos(a) * r * YS, z); };
+    const sq = (z, a, dz, da) => { const c = [on(z - dz, a - da), on(z + dz, a - da), on(z + dz, a + da), on(z - dz, a + da)]; for (let q = 0; q < 4; q++) p.push(c[q], c[(q + 1) % 4]); };
+    for (const sd of [1, -1]) {
+      for (let z = -5.0; z < 3.5; z += 0.17) sq(z, sd * 1.68, 0.035, sd * 0.04);       // main deck windows
+      for (let z = -4.2; z < 3.1; z += 0.17) sq(z, sd * 1.04, 0.032, sd * 0.035);      // upper deck windows
+      [-5.35, -3.3, -0.45, 2.15, 3.75].forEach(z => sq(z, sd * 1.72, 0.1, sd * 0.15));  // main deck doors
+      [-3.75, 0.15, 3.05].forEach(z => sq(z, sd * 1.06, 0.09, sd * 0.13));           // upper deck doors
+    }
+    for (let k = 0; k < 4; k++) p.push(on(-6.1, -0.45 + k * 0.22, 1.003), on(-6.1, -0.45 + (k + 1) * 0.22, 1.003)); // cockpit windscreen line
+    lines(p, 0.75, ac); }
 
   function planform(pts, th, bev) {
     const sh = new T.Shape(); sh.moveTo(pts[0][0], pts[0][1]); pts.slice(1).forEach(q => sh.lineTo(q[0], q[1])); sh.closePath();
@@ -249,11 +307,14 @@
     const up = part(sideShape([[0, 0], [0.85, 0], [0.5, 0.78], [0.22, 0.78]], 0.04), '#eef0f2', { grp: 'wing' }); up.position.set(sd * 7.5 - 0.02, 0.16, 4.85); w.add(up);
     const dn = part(sideShape([[0, 0], [0.6, 0], [0.38, -0.42], [0.16, -0.42]], 0.04), '#eef0f2', { grp: 'wing' }); dn.position.set(sd * 7.5 - 0.02, 0.0, 4.85); w.add(dn);
     [1.8, 3.6, 5.3].forEach(s => { const f = part(new T.ConeGeometry(0.09, 1.1, 8), '#dfe3e7', { grp: 'wing', thr: 50 }); f.rotation.x = Math.PI / 2; const te = s < 2.7 ? 4.6 : 4.55 + 0.3 * (s - 2.7) / 4.8; f.position.set(sd * s, -0.04, te - 0.1); w.add(f); });
-    const p = [], th = 0.1, at = (sx, sy) => V(sd * sx, th, -sy);
-    const le = s => -4.0 * s / 7.5, te = s => (s < 2.7 ? -4.6 + 0.05 * s / 2.7 : -4.55 - 0.3 * (s - 2.7) / 4.8);
-    for (const f of [0.15, 0.62]) for (let s = 0; s < 7.4; s += 0.5) { const s2 = Math.min(7.4, s + 0.5); p.push(at(s, le(s) + (te(s) - le(s)) * f), at(s2, le(s2) + (te(s2) - le(s2)) * f)); }
-    for (let s = 0.4; s < 7.4; s += 0.45) p.push(at(s, le(s) + (te(s) - le(s)) * 0.12), at(s, le(s) + (te(s) - le(s)) * 0.7));
-    lines(p, 0.6, w);
+    // slats along the leading edge, flaps and aileron along the trailing edge (blueprint only)
+    const p = [], th = 0.13, at = (sx, f) => { const le = -4.0 * sx / 7.5, te = sx < 2.7 ? -4.6 + 0.05 * sx / 2.7 : -4.55 - 0.3 * (sx - 2.7) / 4.8; return V(sd * sx, th, -(le + (te - le) * f)); };
+    const strip = (s0, s1, f) => { p.push(at(s0, f), at(s1, f)); };
+    [[0.9, 2.4], [2.6, 4.1], [4.3, 5.7], [5.9, 7.3]].forEach(([a, b]) => { strip(a, b, 0.1); p.push(at(a, 0), at(a, 0.1), at(b, 0), at(b, 0.1)); });          // slats
+    [[0.7, 2.6], [2.8, 4.5], [4.7, 6.0]].forEach(([a, b]) => { strip(a, b, 0.72); p.push(at(a, 0.72), at(a, 1), at(b, 0.72), at(b, 1)); });                // flaps
+    strip(6.2, 7.3, 0.76); p.push(at(6.2, 0.76), at(6.2, 1), at(7.3, 0.76), at(7.3, 1));                                                                // aileron
+    [[3.0, 4.0], [4.6, 5.6]].forEach(([a, b]) => { strip(a, b, 0.62); p.push(at(a, 0.62), at(a, 0.72), at(b, 0.62), at(b, 0.72)); });                    // spoilers
+    lines(p, 0.75, w);
   });
   const nprof = [[0.36, 0], [0.47, 0.22], [0.5, 0.9], [0.45, 1.75], [0.31, 2.3]].map(q => new T.Vector2(q[0], q[1]));
   const nacGeo = new T.LatheGeometry(nprof, 32); nacGeo.rotateX(-Math.PI / 2); nacGeo.rotateY(Math.PI);
@@ -271,7 +332,9 @@
     const le = -1.7 + 4.0 * x / 7.5;
     g.position.set(sd * x, -0.42 + 0.075 * x - 0.95, le - 1.05);
     ac.add(g); engines.push(g);
-    lines([V(0, 0, 0.3), V(0, 0, 2.2), V(0.47, 0, 0.3), V(-0.47, 0, 0.3), V(0, 0.47, 0.3), V(0, -0.47, 0.3)], 0.5, g);
+    { const p = []; for (let k = 0; k < 22; k++) { const a = k / 22 * 6.283, b = a + 0.18; p.push(V(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0.015), V(Math.cos(b) * 0.355, Math.sin(b) * 0.355, 0.015)); }   // fan blades
+      for (let k = 0; k < 16; k++) { const a = k / 16 * 6.283, b = (k + 1) / 16 * 6.283; p.push(V(Math.cos(a) * 0.1, Math.sin(a) * 0.1, 0.012), V(Math.cos(b) * 0.1, Math.sin(b) * 0.1, 0.012)); }   // spinner
+      lines(p, 0.8, g); }
   });
   const stabGeo = planform([[0, 0], [3.3, -1.9], [3.3, -2.6], [0, -2.5]], 0.07, 0.03);
   [1, -1].forEach(sd => { const s = part(sd > 0 ? stabGeo : mirror(stabGeo), '#eef0f2', { grp: 'tail' }); s.position.set(sd * 0.2, 0.15, 4.25); s.rotation.z = sd * 0.06; ac.add(s); });
@@ -284,6 +347,12 @@
     for (let i = 0; i < n; i++) for (const dx of [-0.1, 0.1]) { const w = part(wheel, '#2f343a', { rough: .8 }); w.position.set(x + dx, GROUND_Y + 0.19, z + (i - (n - 1) / 2) * 0.42); ac.add(w); }
   };
   addGear(0, -5.3, 1); addGear(0.5, 0.9, 3); addGear(-0.5, 0.9, 3); addGear(1.5, 0.3, 2); addGear(-1.5, 0.3, 2);
+
+  const occMat = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, side: T.DoubleSide });
+  const occluders = [], pickables = [];
+  { const list = []; ac.traverse(o => { if (o.isMesh) list.push(o); });
+    list.forEach(o => { if (o.geometry.type === 'CircleGeometry' && !o.userData.part) o.userData.grp = 'wing'; else if (!o.userData.part) return;
+      const c = new T.Mesh(o.geometry, occMat); c.visible = false; o.add(c); occluders.push(c); if (o.userData.grp) pickables.push(o); }); }
 
   /* ---------- technical drawing of the airport and the project drawings ---------- */
   const airport = new T.Group(); scene.add(airport);
@@ -467,6 +536,19 @@
     }
   });
 
+  const ray = new T.Raycaster(), mp = new T.Vector2();
+  let hoverGrp = null;
+  intro.addEventListener('pointermove', e => {
+    if (e.target.closest && e.target.closest('.tg')) return;
+    const ok = S.blue > 0.6 && S.shrink < 0.3 && e.pointerType !== 'touch';
+    let g = null;
+    if (ok) { const r = cv.getBoundingClientRect(); mp.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mp, cam); const hit = ray.intersectObjects(pickables, false)[0]; g = hit ? hit.object.userData.grp : null; }
+    if (g === hoverGrp) return; hoverGrp = g; hl = g;
+    TAGS.forEach(t => t.el.classList.toggle('on', !!g && t.grp === g));
+    cv.style.cursor = g ? 'pointer' : ''; apply();
+  });
+  intro.addEventListener('click', e => { if (!hoverGrp || (e.target.closest && e.target.closest('a,button'))) return; const t = TAGS.find(t => t.grp === hoverGrp); if (t) location.hash = t.href; });
+
   /* ---------- camera path ---------- */
   const KP = [V(0, 0.62, -6.05), V(0, 0.75, -9.5), V(24, 3.2, 6), V(15, 4.2, -12), V(19, 7.5, 9), V(4, 68, 100)];
   const KL = [V(0, 0.35, -40), V(2, 0.4, -40), V(-2, 1.2, -12), V(0, -0.2, -0.5), V(0, -0.4, 0.5), V(0, -2, -30)];
@@ -474,6 +556,7 @@
 
   /* ---------- state ---------- */
   const S = { zoom: 1, photo: 1, cam: 0, blue: 0, shrink: 0, air: 0, boards: 0 };
+  let lastCam = 0, lastT = performance.now(), blurT = 0;
   let W = 1, H = 1, portrait = false;
   const tv = new T.Vector3(), la = new T.Vector3();
 
@@ -495,11 +578,19 @@
     scene.fog.color.copy(SKYL).lerp(NAVYL, b);
     scene.fog.near = 60 + 220 * b; scene.fog.far = 420 + 400 * b;
     skyU.fade.value = b;
-    realMats.forEach(m => { m.opacity = 1 - b; });
+    realMats.forEach(m => { m.opacity = (m.userData.max ?? 1) * (1 - b); });
+    scene.environment = b < 0.5 ? envCube : null;
+    occluders.forEach(o => { o.visible = b > 0.35; });
+    // motion blur while the camera moves fast, and a warm cinematic grade in the realistic phase
+    const now = performance.now(), v = Math.abs(S.cam - lastCam) / Math.max(16, now - lastT) * 1000; lastCam = S.cam; lastT = now;
+    const blur = Math.min(2.2, v * 14) * (1 - b) * (S.photo < 0.5 ? 1 : 0);
+    cv.style.filter = `blur(${blur.toFixed(2)}px) contrast(${(1 + 0.07 * (1 - b)).toFixed(3)}) saturate(${(1 + 0.12 * (1 - b)).toFixed(3)}) sepia(${(0.06 * (1 - b)).toFixed(3)})`;
+    clearTimeout(blurT); if (blur > 0.05) blurT = setTimeout(() => { lastCam = S.cam; cv.style.filter = cv.style.filter.replace(/blur\([^)]*\)/, 'blur(0px)'); }, 140);
+    intro.style.setProperty('--vg', (1 - b) * (1 - S.photo));
     real.visible = b < 0.999;
     grid.material.opacity = 0.5 * b;
     sun.intensity = 2.3 * (1 - b) + 0.3; hemi.intensity = 1.0 + 0.4 * b;
-    R.toneMappingExposure = 0.92 + 0.33 * b;
+    R.toneMappingExposure = 0.78 + 0.47 * b;
     const s = 1 - 0.35 * ease(S.shrink);
     ac.scale.setScalar(s); ac.position.set(0, GROUND_Y * (1 - s), 0);
     const n = draws.length;
