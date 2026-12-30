@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dhifan Kemal Akbar</title>
-<meta name="claude:search" content="Personal portfolio website of an aerospace engineer. A deep blueprint-blue hero shows a slowly turning 3D wireframe airliner beside the name and role, followed by illustrated project case studies that can be filtered by field, a gallery of CAD drawings and analysis work, an experience timeline, skills, education and contact links. Similar to an engineering CV site or online résumé.">
+<meta name="claude:search" content="Personal portfolio website of an aerospace engineer. It opens with a cockpit photo; scrolling flies the camera out through the windshield to a 3D A380 on the apron, turns it into a blueprint, and draws an airport with clickable project labels and a departures-board style location panel, followed by illustrated project case studies that can be filtered by field, a gallery of CAD drawings and analysis work, an experience timeline, skills, education and contact links. Similar to an engineering CV site or online résumé.">
 <meta name="description" content="Dhifan Kemal Akbar, M.Sc. Aerospace Engineering (TUM). Certification, structures, human factors and engineering data. Based in Stuttgart, available immediately.">
 <meta property="og:title" content="Dhifan Kemal Akbar, aerospace engineer">
 <meta property="og:description" content="Certification, structures, human factors and the Python tools that make engineering faster. M.Sc. TUM, based in Stuttgart.">
@@ -177,6 +177,57 @@ dialog#lb button{position:absolute;top:-6px;right:0;min-width:44px;min-height:44
 dialog#lb .in{position:relative;padding-top:48px}
 @media(max-width:960px){.gg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.gg{grid-template-columns:minmax(0,1fr)}}
+
+#intro{position:relative;background:#0a1b46;color:#fff}
+#intro .pin{position:relative;height:100vh;height:100svh;overflow:hidden}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+#photo{position:absolute;inset:0;z-index:2;background:#06102c;overflow:hidden}
+#photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
+#photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,16,44,.85) 0%,rgba(6,16,44,.35) 50%,rgba(6,16,44,0) 75%),linear-gradient(0deg,rgba(6,16,44,.7),rgba(6,16,44,0) 45%);opacity:var(--b0,1)}
+#wires{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
+#wires line{stroke:#ff8a45;stroke-width:1.2}
+#tags{position:absolute;inset:0;z-index:4;pointer-events:none}
+#tags .dot{position:absolute;left:-6px;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px rgba(255,106,19,.28);opacity:0}
+#tags .tg{position:absolute;left:0;top:0;display:grid;max-width:250px;padding:7px 12px;border-radius:10px;background:rgba(8,18,48,.86);border:1px solid rgba(140,173,255,.5);color:#fff;text-decoration:none;font-size:13px;line-height:1.3;opacity:0;transition:border-color .2s,background .2s}
+#tags .tg:hover,#tags .tg:focus-visible{border-color:var(--acc);background:rgba(8,18,48,.97);z-index:2}
+#tags .tg b{font-weight:600}#tags .tg small{color:#b7c8ee;font-size:12.5px}
+#tags .tg .sh{display:none}
+#intro.compact .tg small,#intro.compact .tg .lg{display:none}
+#intro.compact .tg .sh{display:inline}
+@media(hover:hover){#intro.compact .tg:hover .lg{display:inline}#intro.compact .tg:hover small{display:block}#intro.compact .tg:hover .sh{display:none}}
+#intro .cap{position:absolute;z-index:5;margin:0;left:max(5vw,16px)}
+#intro .c0{bottom:clamp(64px,13vh,130px);max-width:640px;opacity:var(--b0,1)}
+#intro .name{font:800 clamp(46px,6.6vw,92px)/.94 Archivo,Inter,sans-serif;font-stretch:118%;letter-spacing:-.025em;margin:0}
+#intro .role{font:600 clamp(18px,2vw,24px)/1.3 Archivo,sans-serif;margin:18px 0 0;color:#dfe8ff}
+#intro .hello{font-size:16px;color:#cfdcff;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+#intro .hello i{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.2)}
+#intro .c1,#intro .c2{bottom:clamp(28px,7vh,72px);font:700 clamp(24px,3.2vw,42px)/1.1 Archivo,sans-serif;font-stretch:110%;padding:10px 18px;border-radius:12px;background:rgba(8,18,48,.72);opacity:var(--b1,0)}
+#intro .c2{opacity:var(--b2,0)}
+#intro .board{position:absolute;z-index:5;left:max(5vw,16px);bottom:clamp(20px,5vh,48px);width:min(460px,calc(100% - 32px));background:#05070c;border:1px solid #2b3244;border-radius:12px;padding:12px 14px 6px;font:500 14px/1.3 Inter,sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.7);opacity:var(--bd,0);transform:translateY(calc((1 - var(--bd,0)) * 24px));pointer-events:none}
+#intro .bh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:8px;border-bottom:1px solid #2b3244;margin-bottom:4px}
+#intro .bh b{font:700 17px Archivo,sans-serif;color:#ffd23f}#intro .bh span{color:#8d97ad;font-size:13px}
+#intro .br{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) auto;gap:10px;padding:7px 0;border-bottom:1px solid #161b27;align-items:center}
+#intro .br:last-child{border-bottom:0}
+#intro .br span:first-child{color:#ffd23f;font-weight:600}#intro .br span:nth-child(2){color:#d8dfee}
+#intro .br em{font-style:normal;font-weight:600;font-size:13px;padding:3px 9px;border-radius:6px;white-space:nowrap}
+#intro .br em.g{background:rgba(62,224,143,.16);color:#47e79a}#intro .br em.a{background:rgba(255,184,0,.16);color:#ffc533}
+#intro .cue{position:absolute;z-index:5;left:50%;bottom:18px;transform:translateX(-50%);font-size:13.5px;color:#cfdcff;display:grid;justify-items:center;gap:6px;opacity:var(--b0,1)}
+#intro .cue i{width:2px;height:28px;background:linear-gradient(#fff,transparent);animation:cue 1.6s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(.3);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}100%{transform:scaleY(.3);transform-origin:bottom}}
+#intro .skip{position:absolute;z-index:6;right:max(5vw,16px);bottom:18px;font-size:13.5px;color:#cfdcff;padding:10px 4px}
+#intro.nogl #gl,#intro.nogl .board,#intro.nogl .c1,#intro.nogl .c2,#intro.nogl .skip{display:none}
+#intro.still .cue,#intro.still .c0{display:none}
+header.about{min-height:0;padding-top:clamp(64px,9vw,120px);padding-bottom:clamp(48px,7vw,96px)}
+header.about .wrap{grid-template-columns:minmax(0,1fr)}
+header.about .intro{max-width:760px}
+@media(max-width:700px){
+ #intro .c1,#intro .c2{bottom:auto;top:84px;font-size:22px}
+ #intro .board{bottom:auto;top:76px;font-size:12.5px;padding:8px 10px 2px}
+ #intro .br{padding:5px 0}
+ #intro .br{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) auto;gap:6px}
+ #intro .skip{bottom:12px}#intro .cue{display:none}
+ #tags .tg{font-size:12.5px;padding:5px 9px}
+}
 footer{background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 100%);color:#fff}
 footer .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
 footer h2{font-size:clamp(40px,6vw,80px);font-stretch:118%}
@@ -220,7 +271,33 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  </div>
 </nav>
 
-<header id="top">
+<section id="intro" aria-label="Introduction">
+ <div class="pin">
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div id="photo"><img src="img/cockpit.webp" srcset="img/cockpit-s.webp 720w, img/cockpit.webp 1200w" sizes="100vw" width="1200" height="1600" alt="Dhifan Kemal Akbar giving a thumbs up from the cockpit of an Airbus A380" fetchpriority="high"></div>
+  <svg id="wires" aria-hidden="true"></svg>
+  <div id="tags"></div>
+  <div class="cap c0">
+   <p class="hello"><i></i>Available now · Stuttgart, open to relocation</p>
+   <p class="name">Dhifan<br>Kemal Akbar</p>
+   <p class="role">Aerospace engineer, M.Sc. TUM</p>
+  </div>
+  <p class="cap c1">From the flight deck…</p>
+  <p class="cap c2">…to the structure behind it.</p>
+  <div class="board" role="group" aria-label="Location and right to work">
+   <div class="bh"><b>Departures</b><span>STR · Stuttgart Airport</span></div>
+   <div class="br"><span>Based in</span><span>Stuttgart, Germany</span><em class="g">Here now</em></div>
+   <div class="br"><span>Relocation</span><span>Germany and abroad</span><em class="g">Open</em></div>
+   <div class="br"><span>Germany</span><span>Right to work</span><em class="g">Yes, no sponsorship</em></div>
+   <div class="br"><span>Indonesia</span><span>Right to work</span><em class="g">Yes</em></div>
+   <div class="br"><span>Other countries</span><span>With visa sponsorship</span><em class="a">Willing</em></div>
+  </div>
+  <div class="cue" aria-hidden="true">Scroll to take off<i></i></div>
+  <a class="skip" href="#top">Skip intro</a>
+ </div>
+</section>
+
+<header id="top" class="about">
  <div class="wrap">
   <div class="intro">
    <p class="hello"><i></i>Available now · Stuttgart, open to relocation</p>
@@ -236,21 +313,6 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
     <div><b>EASA CS-25</b>and SC Light-UAS</div>
     <div><b>No sponsorship</b>needed for Germany</div>
    </div>
-  </div>
-  <div class="stage" id="stage" role="img" aria-label="3D model of an airliner, drag to rotate">
-   <svg class="fb" viewBox="0 0 640 470" aria-hidden="true">
-    <path class="l" d="M320 30C334 30 340 52 341 80L343 330C343 370 336 410 328 444L320 456L312 444C304 410 297 370 297 330L299 80C300 52 306 30 320 30Z"/>
-    <path class="l" d="M299 168L70 268L66 284L299 236Z"/><path class="l" d="M341 168L570 268L574 284L341 236Z"/>
-    <rect class="l" x="196" y="190" width="22" height="64" rx="10"/><rect class="l" x="422" y="190" width="22" height="64" rx="10"/>
-    <path class="l" d="M302 382L222 420L222 432L304 414Z"/><path class="l" d="M338 382L418 420L418 432L336 414Z"/>
-   </svg>
-   <a class="tag" href="#p-thesis" data-p="0,0.8,-5.0"><b><span class="lg">Airbus Defence and Space</span><span class="sh">Airbus DS</span></b><small>Cockpit displays</small></a>
-   <a class="tag" href="#p-sisal" data-p="0,1.0,1.6"><b><span class="lg">Safran challenge winner</span><span class="sh">Safran</span></b><small>Sisal-fibre cabin composite</small></a>
-   <a class="tag" href="#p-dlr" data-p="-2.3,-1.45,-2.7"><b><span class="lg">DLR</span><span class="sh">DLR</span></b><small>Sustainable aviation fuel, techno-economics</small></a>
-   <a class="tag" href="#experience" data-p="2.3,-1.45,-2.7"><b><span class="lg">Pertamina Hulu Energi</span><span class="sh">Pertamina</span></b><small>Engine maintenance, oil analysis</small></a>
-   <a class="tag" href="#experience" data-p="0,2.7,5.3"><b><span class="lg">Mubea Aerostructures</span><span class="sh">Mubea</span></b><small>A320 configuration management</small></a>
-   <a class="tag" href="#p-dbf" data-p="6.5,1.0,1.6"><b><span class="lg">UAV teams</span><span class="sh">UAV</span></b><small>Winglets, aerodynamics</small></a>
-   <span class="hint">Drag to rotate</span>
   </div>
  </div>
 </header>
@@ -452,83 +514,12 @@ const nav=document.getElementById('nav');
 const onScroll=()=>nav.classList.toggle('solid',scrollY>40);
 addEventListener('scroll',onScroll,{passive:true});onScroll();
 
-/* 3D aircraft: loaded only when WebGL works; the SVG stays as fallback */
-const stage=document.getElementById('stage');
-const hasGL=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'))}catch(e){return false}})();
-if(hasGL){
- const s=document.createElement('script');
- s.src='js/three.min.js';
- s.onload=()=>{try{plane()}catch(e){console.error(e)}};
- document.body.appendChild(s);
-}
-function plane(){
- const T=THREE,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const R=new T.WebGLRenderer({antialias:true,alpha:true,powerPreference:'low-power'});
- R.setPixelRatio(Math.min(devicePixelRatio,1.75));
- stage.prepend(R.domElement);
- const scene=new T.Scene(),cam=new T.PerspectiveCamera(30,1,0.1,200);
- scene.add(new T.HemisphereLight(0xcfe0ff,0x0a1b46,0.9));
- const sun=new T.DirectionalLight(0xffffff,0.9);sun.position.set(6,10,8);scene.add(sun);
- const body=new T.MeshStandardMaterial({color:0x5d8bff,transparent:true,opacity:0.18,roughness:0.4,metalness:0.1,side:T.DoubleSide,depthWrite:false});
- const edge=new T.LineBasicMaterial({color:0xd6e4ff,transparent:true,opacity:0.9});
- const soft=new T.LineBasicMaterial({color:0x8cadff,transparent:true,opacity:0.35});
- const ac=new T.Group();
- const add=(geo,thr=22)=>{const m=new T.Mesh(geo,body);m.add(new T.LineSegments(new T.EdgesGeometry(geo,thr),edge));ac.add(m);return m};
- // fuselage: nose at -z, tail at +z
- const L=12,pts=[];
- for(let i=0;i<=40;i++){const u=i/40;let r;
-  if(u<0.14)r=0.78*Math.sqrt(Math.max(0,1-((0.14-u)/0.14)**2));else if(u<0.72)r=0.78;else r=0.78*(1-((u-0.72)/0.28)**1.4)*0.85+0.06;
-  pts.push(new T.Vector2(Math.max(r,0.001),u*L-L/2))}
- const fus=add(new T.LatheGeometry(pts,24),30);fus.rotation.x=Math.PI/2;
- for(let i=0;i<9;i++){const g=new T.BufferGeometry().setFromPoints(new T.EllipseCurve(0,0,0.79,0.79).getPoints(32));const l=new T.LineLoop(g,soft);l.position.z=-3+i*0.75;ac.add(l)}
- // planform shape: x = span, y = -chord (maps to +z, i.e. aft, after rotateX)
- const wing=(span,root,tip,sweep,th,sd)=>{const sh=new T.Shape();sh.moveTo(0,0);sh.lineTo(span,-sweep);sh.lineTo(span,-sweep-tip);sh.lineTo(0,-root);sh.closePath();
-  const g=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateX(-Math.PI/2);if(sd<0)g.scale(-1,1,1);return g};
- // side shape: x measured forward from aft point (maps to -z after rotateY)
- const side=(pts,th)=>{const sh=new T.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));sh.closePath();const g=new T.ExtrudeGeometry(sh,{depth:th,bevelEnabled:false});g.rotateY(Math.PI/2);return g};
- [1,-1].forEach(sd=>{
-  const w=add(wing(6,2.6,0.8,2.6,0.14,sd));w.position.set(sd*0.5,-0.35,-1.4);w.rotation.z=sd*0.07;
-  const h=add(wing(2.3,1.3,0.5,1.1,0.08,sd));h.position.set(sd*0.2,0.15,3.8);h.rotation.z=sd*0.05;
-  const wl=add(side([[0,0],[0.8,0],[0.4,0.9],[0.05,0.9]],0.05));wl.position.set(sd*6.5-0.025,0.07,2.0);
-  const n=add(new T.CylinderGeometry(0.42,0.34,1.9,20,1,true),40);n.rotation.x=Math.PI/2;n.position.set(sd*2.3,-0.95,-1.9);
-  const fan=new T.Mesh(new T.CircleGeometry(0.4,20),new T.MeshBasicMaterial({color:0xff6a13,transparent:true,opacity:0.55,side:T.DoubleSide}));fan.position.set(sd*2.3,-0.95,-2.84);ac.add(fan);
-  const py=add(new T.BoxGeometry(0.1,0.45,1.2));py.position.set(sd*2.3,-0.55,-1.5);
- });
- const fin=add(side([[0,0],[2.4,0],[0.8,2.3],[0.05,2.3]],0.1));fin.position.set(-0.05,0.5,5.8);
- const cg=new T.Mesh(new T.TorusGeometry(0.3,0.045,8,32),new T.MeshBasicMaterial({color:0xff6a13}));cg.position.set(0,0.9,-0.2);cg.rotation.x=Math.PI/2;ac.add(cg);
- ac.rotation.order='YXZ';scene.add(ac);
- const grid=new T.GridHelper(44,44,0x5d8bff,0x2c4b9a);grid.material.transparent=true;grid.material.opacity=0.22;grid.position.y=-3.2;scene.add(grid);
- const tags=[...stage.querySelectorAll('.tag')].map(el=>({el,v:new T.Vector3(...el.dataset.p.split(',').map(Number))}));
- let w=1,h=1,yaw=-2.2,drag=null,tx=0,ty=0,run=true;const t0=performance.now();
- const size=()=>{w=stage.clientWidth||1;h=stage.clientHeight||1;R.setSize(w,h,false);cam.aspect=w/h;const d=w<700?16:16.5;cam.position.set(0,d*0.32,d);cam.lookAt(0,-0.3,0);cam.updateProjectionMatrix();if(reduce)frame(performance.now())};
- const ro=new ResizeObserver(size);ro.observe(stage);
- stage.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:yaw}});
- const end=()=>drag=null;addEventListener('pointerup',end);addEventListener('pointercancel',end);
- addEventListener('pointermove',e=>{
-  if(drag){yaw=drag.y+(e.clientX-drag.x)/w*4;if(reduce)frame(performance.now())}
-  if(e.pointerType==='mouse'){tx=e.clientX/innerWidth-.5;ty=e.clientY/innerHeight-.5}
- },{passive:true});
- const v=new T.Vector3();
- function frame(t){
-  const s=(t-t0)/1000,m=reduce?0:1;
-  if(!drag)yaw+=0.0022*m;
-  ac.rotation.y=yaw;
-  ac.rotation.x=0.06+ty*0.12*m+Math.sin(s*0.8)*0.025*m;
-  ac.rotation.z=(Math.sin(s*0.6)*0.05-tx*0.1)*m;
-  ac.position.y=Math.sin(s*0.9)*0.18*m;
-  cg.scale.setScalar(1+Math.sin(s*3)*0.12*m);
-  R.render(scene,cam);
-  ac.updateMatrixWorld();
-  tags.forEach(o=>{v.copy(o.v).applyMatrix4(ac.matrixWorld).project(cam);const tw=o.el.offsetWidth/2+6,th=o.el.offsetHeight/2+6;const x=Math.min(w-tw,Math.max(tw,(v.x*.5+.5)*w)),y=Math.min(h-th,Math.max(th,(-v.y*.5+.5)*h));o.el.style.transform=`translate(${x}px,${y}px) translate(-50%,-50%)`});
- }
- let raf=0;
- const loop=()=>{cancelAnimationFrame(raf);const f=t=>{frame(t);if(run&&!reduce)raf=requestAnimationFrame(f)};raf=requestAnimationFrame(f)};
- const io=new IntersectionObserver(es=>{run=es[0].isIntersecting;if(run)loop()});io.observe(stage);
- size();loop();
- stage.classList.add('ready');
-}
 }
 </script>
+<script src="js/three.min.js"></script>
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/intro.js"></script>
 <script data-goatcounter="https://dhifanakbar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
