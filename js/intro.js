@@ -94,11 +94,11 @@
   const grassMat = new T.MeshStandardMaterial({ map: canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#6d8650'; x.fillRect(0, 0, w, h); noise(x, w, h, 4000, '40,70,30', .25); noise(x, w, h, 1500, '170,190,120', .18); }, [160, 160]), roughness: 1 });
   flat(1600, 1600, grassMat, 0, 0, -0.02);
   const apronTex = canvasTex(1024, 1024, (x, w, h) => {
-    const n = 8, s = w / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 150 + Math.random() * 18; x.fillStyle = `rgb(${v},${v + 2},${v + 4})`; x.fillRect(i * s, j * s, s, s); }
+    const n = 10, s = w / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { const v = 178 + Math.random() * 14; x.fillStyle = `rgb(${v + 4},${v + 2},${v - 2})`; x.fillRect(i * s, j * s, s, s); }
     noise(x, w, h, 12000, '255,255,255', .06); noise(x, w, h, 12000, '30,30,30', .07);
     for (let i = 0; i < 26; i++) { x.fillStyle = `rgba(40,38,36,${rnd(.04, .12)})`; x.beginPath(); x.ellipse(rnd(0, w), rnd(0, h), rnd(10, 60), rnd(6, 30), rnd(0, 3), 0, 7); x.fill(); }
-    x.strokeStyle = 'rgba(55,55,55,.55)'; x.lineWidth = 2; for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke(); x.beginPath(); x.moveTo(0, i * s); x.lineTo(w, i * s); x.stroke(); }
+    x.strokeStyle = 'rgba(70,68,64,.5)'; x.lineWidth = 2; for (let i = 0; i <= n; i++) { x.beginPath(); x.moveTo(i * s, 0); x.lineTo(i * s, h); x.stroke(); x.beginPath(); x.moveTo(0, i * s); x.lineTo(w, i * s); x.stroke(); }
   }, [18, 14]);
   const apronMat = new T.MeshStandardMaterial({ map: apronTex, roughness: .9 });
   flat(180, 140, apronMat, 0, -4, 0.0);
@@ -122,26 +122,60 @@
   const mastMat = new T.MeshStandardMaterial({ color: lin('#b9bec4'), metalness: .6, roughness: .4 });
   [[-28, -18], [28, -18], [-28, 22], [28, 22]].forEach(([x, z]) => { const m = realMesh(new T.CylinderGeometry(0.15, 0.25, 22, 8), mastMat, true); m.position.set(x, GROUND_Y + 11, z); real.add(m); const h = realMesh(new T.BoxGeometry(2.4, 0.6, 0.6), mastMat, true); h.position.set(x, GROUND_Y + 22, z); real.add(h); });
 
-  // the hangar from the photo: light grey cladding, huge open door, dark interior with roof trusses
+  // hangar after the Munich maintenance hangar: white tiled header, glazed sliding doors, one bay open, roof masts with cables
   const hangar = new T.Group(); scene.add(hangar);
-  const cladTex = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#d5d9dd'; x.fillRect(0, 0, w, h); for (let i = 0; i < w; i += 8) { x.fillStyle = i % 16 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,255,.18)'; x.fillRect(i, 0, 3, h); } x.fillStyle = '#9ea7b0'; x.fillRect(0, h * .08, w, 6); });
-  cladTex.wrapS = T.RepeatWrapping; cladTex.repeat.set(4, 1);
+  const cladTex = canvasTex(512, 256, (x, w, h) => { x.fillStyle = '#e4e6e8'; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(120,126,132,.35)'; x.lineWidth = 1.5; for (let i = 0; i <= w; i += 32) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, h); x.stroke(); } for (let j = 0; j <= h; j += 32) { x.beginPath(); x.moveTo(0, j); x.lineTo(w, j); x.stroke(); } });
+  cladTex.wrapS = cladTex.wrapT = T.RepeatWrapping; cladTex.repeat.set(8, 2);
+  const glazTex = canvasTex(512, 512, (x, w, h) => {
+    x.fillStyle = '#b9c7c6'; x.fillRect(0, 0, w, h);
+    const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, 'rgba(255,255,255,.25)'); g.addColorStop(.5, 'rgba(120,140,140,.1)'); g.addColorStop(1, 'rgba(255,255,255,.18)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = 'rgba(80,96,100,.35)'; x.lineWidth = 2; for (let i = 0; i < 8; i++) { x.beginPath(); x.moveTo(i * 64 + 10, 0); x.lineTo(i * 64 + 40, h); x.stroke(); }
+    x.fillStyle = '#f4f5f6'; for (let i = 0; i <= 4; i++) x.fillRect(i * 128 - 5, 0, 10, h); for (let i = 0; i <= 4; i++) x.fillRect(0, i * 128 - 5, w, 10);
+    x.fillStyle = '#eef0f1'; x.fillRect(0, 0, 18, h); x.fillRect(w - 18, 0, 18, h);
+    x.fillStyle = '#d9dee0'; x.fillRect(0, h - 60, w, 60);
+  });
+  glazTex.wrapS = glazTex.wrapT = T.RepeatWrapping;
   const HZ = -32;
-  { const HW = 64, HH = 19, HD = 34;
-    const shell = part(new T.BoxGeometry(HW, HH, HD), '#ffffff', { map: cladTex, rough: .75, metal: .1, side: T.FrontSide });
-    shell.position.set(0, GROUND_Y + HH / 2, HZ - HD / 2); hangar.add(shell);
-    const inside = part(new T.PlaneGeometry(48, 15), '#2b333c', { rough: .9, cast: false, side: T.FrontSide });
-    inside.position.set(0, GROUND_Y + 7.5, HZ + 0.02); hangar.add(inside);
-    const glow = realMesh(new T.PlaneGeometry(44, 1.2), new T.MeshBasicMaterial({ color: 0xf3f6fa }));
-    glow.position.set(0, GROUND_Y + 14, HZ + 0.03); real.add(glow);
-    const tr = []; for (let x = -22; x < 22; x += 2.75) tr.push(V(x, GROUND_Y + 12.5, HZ + 0.04), V(x + 1.375, GROUND_Y + 14.6, HZ + 0.04), V(x + 1.375, GROUND_Y + 14.6, HZ + 0.04), V(x + 2.75, GROUND_Y + 12.5, HZ + 0.04));
-    tr.push(V(-24, GROUND_Y + 12.5, HZ + 0.04), V(24, GROUND_Y + 12.5, HZ + 0.04));
+  { const HW = 66, HH = 21, HD = 36, DH = 15.5;
+    const shell = part(new T.BoxGeometry(HW, HH, HD), '#ffffff', { map: cladTex, rough: .7, metal: .05, side: T.FrontSide });
+    shell.position.set(0, GROUND_Y + HH / 2, HZ - HD / 2 - 0.3); hangar.add(shell);
+    // glazed door leaves either side of the open bay
+    const OPEN = 22, leafW = (HW - 4 - OPEN) / 2;
+    [-1, 1].forEach(sd => {
+      const t = glazTex.clone(); t.needsUpdate = true; t.repeat.set(leafW / 4.2, DH / 4.2);
+      const d = part(new T.BoxGeometry(leafW, DH, 0.5), '#ffffff', { map: t, rough: .25, metal: .2 });
+      d.position.set(sd * (OPEN / 2 + leafW / 2), GROUND_Y + DH / 2, HZ + 0.05); hangar.add(d);
+    });
+    const inside = part(new T.PlaneGeometry(OPEN, DH), '#2a3037', { rough: .9, cast: false, side: T.FrontSide });
+    inside.position.set(0, GROUND_Y + DH / 2, HZ - 0.6); hangar.add(inside);
+    const tr = []; const zz = HZ - 0.55;
+    for (let x = -OPEN / 2; x < OPEN / 2; x += 2.75) tr.push(V(x, GROUND_Y + 12, zz), V(x + 1.375, GROUND_Y + 15, zz), V(x + 1.375, GROUND_Y + 15, zz), V(x + 2.75, GROUND_Y + 12, zz));
+    tr.push(V(-OPEN / 2, GROUND_Y + 12, zz), V(OPEN / 2, GROUND_Y + 12, zz), V(-OPEN / 2, GROUND_Y + 15, zz), V(OPEN / 2, GROUND_Y + 15, zz));
+    for (let x = -OPEN / 2 + 5.5; x < OPEN / 2; x += 5.5) tr.push(V(x, GROUND_Y, zz), V(x, GROUND_Y + 12, zz), V(x - 5.5, GROUND_Y + 1, zz), V(x, GROUND_Y + 11, zz));
     const trm = new T.LineBasicMaterial({ color: 0x8995a3, transparent: true }); realMats.push(trm);
     real.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(tr), trm));
-    [-27.5, 27.5].forEach(x => { const d = part(new T.BoxGeometry(7, 15.4, 0.6), '#c3c9cf', { rough: .6, metal: .3 }); d.position.set(x, GROUND_Y + 7.7, HZ + 0.35); hangar.add(d); });
-    const header = part(new T.BoxGeometry(HW + 0.4, 3.2, 1.2), '#eef0f2', { rough: .6 }); header.position.set(0, GROUND_Y + HH - 1.6, HZ + 0.3); hangar.add(header);
-    const winTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#e2e5e8'; x.fillRect(0, 0, w, h); x.fillStyle = '#5d7184'; for (let r = 0; r < 3; r++) x.fillRect(0, 14 + r * 40, w, 16); });
-    [-43, 43].forEach(x => { const a = part(new T.BoxGeometry(20, 9, 26), '#ffffff', { map: winTex, rough: .7, side: T.FrontSide }); a.position.set(x, GROUND_Y + 4.5, HZ - 13); hangar.add(a); });
+    // roof masts with stay cables, as on the real hangar
+    const mm = new T.MeshStandardMaterial({ color: lin('#c9cdd1'), metalness: .5, roughness: .4 });
+    const cab = [];
+    [-18, 18].forEach(x => { const m = realMesh(new T.BoxGeometry(0.7, 9, 0.7), mm, true); m.position.set(x, GROUND_Y + HH + 4.5, HZ - HD / 2); real.add(m);
+      const top = V(x, GROUND_Y + HH + 9, HZ - HD / 2); [[-12, 0], [12, 0], [0, 14], [0, -14]].forEach(([dx, dz]) => cab.push(top, V(x + dx, GROUND_Y + HH, HZ - HD / 2 + dz))); });
+    const cm = new T.LineBasicMaterial({ color: 0x59616a, transparent: true }); realMats.push(cm);
+    real.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(cab), cm));
+    const winTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#e8eaec'; x.fillRect(0, 0, w, h); x.fillStyle = '#6d8290'; for (let r = 0; r < 3; r++) x.fillRect(0, 14 + r * 40, w, 18); x.fillStyle = '#e8eaec'; for (let c = 0; c < w; c += 32) x.fillRect(c, 0, 3, h); });
+    [-44, 44].forEach(x => { const a = part(new T.BoxGeometry(20, 9, 26), '#ffffff', { map: winTex, rough: .7, side: T.FrontSide }); a.position.set(x, GROUND_Y + 4.5, HZ - 13); hangar.add(a); });
+  }
+  // mountains far behind the runway (the Alps on a clear day)
+  { const g = new T.PlaneGeometry(1600, 140, 160, 14), pos = g.attributes.position, col = [];
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), y = pos.getY(i), base = (y + 70) / 140;
+      const ridge = 38 + 26 * Math.sin(x * 0.011) + 18 * Math.sin(x * 0.031 + 1.3) + 9 * Math.sin(x * 0.083 + 0.4) + 5 * Math.sin(x * 0.19);
+      const hgt = 0.9 * base * ridge * (1 - 0.3 * Math.abs(x) / 800); pos.setY(i, hgt); pos.setZ(i, -base * 40);
+      const snow = hgt > 50 ? 1 : 0; const c = snow ? [0.95, 0.96, 0.99] : [0.42 + 0.1 * base, 0.48 + 0.1 * base, 0.58 + 0.08 * base]; col.push(...c);
+    }
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    const m = realMesh(g, new T.MeshBasicMaterial({ vertexColors: true, fog: false }));
+    m.position.set(0, GROUND_Y - 1, -560); real.add(m);
+    const m2 = m.clone(); m2.rotation.y = Math.PI / 2; m2.position.set(-560, GROUND_Y - 1, 0); real.add(m2);
   }
   // distant, low-detail airport buildings and control tower (kept simple so the plane stays the focus)
   const farMat = new T.MeshStandardMaterial({ color: lin('#c7ccd2'), roughness: .9 });
@@ -165,7 +199,10 @@
     x.fillStyle = '#121820';
     [[0.392, 0.462], [0.538, 0.608]].forEach(([a, b]) => { x.beginPath(); x.moveTo(a * W, (1 - 0.06) * H); x.lineTo(b * W, (1 - 0.06) * H); x.lineTo(b * W - 7, (1 - 0.079) * H); x.lineTo(a * W + 7, (1 - 0.079) * H); x.fill(); });
     x.fillRect(0.466 * W, (1 - 0.075) * H, 0.068 * W, 0.013 * H);
-    x.fillStyle = '#0b1f52'; x.fillRect(0, 0, W, H * 0.04);
+    // navy rear fuselage sweeping up from the belly to the fin, as on the current livery
+    x.fillStyle = '#0b1f52'; x.beginPath(); x.moveTo(0, 0);
+    for (let k = 0; k <= 64; k++) { const u = k / 64, d = Math.min(u, 1 - u) / 0.5, v = 0.77 + 0.12 * d; x.lineTo(u * W, (1 - v) * H); }
+    x.lineTo(W, 0); x.closePath(); x.fill();
   });
   ftex.anisotropy = Math.min(16, MAXANI);
   const prof = [];
@@ -290,24 +327,32 @@
   const HELI = V(26, Y, 2);
   drawing(circle(HELI.x, HELI.z, 7.5).concat(circle(HELI.x, HELI.z, 6.6), [V(HELI.x - 1.5, Y, HELI.z - 2.2), V(HELI.x - 1.5, Y, HELI.z + 2.2), V(HELI.x + 1.5, Y, HELI.z - 2.2), V(HELI.x + 1.5, Y, HELI.z + 2.2), V(HELI.x - 1.5, Y, HELI.z), V(HELI.x + 1.5, Y, HELI.z)]), 0xffffff, .8);
   drawing(helicopter(HELI, 1.25, -0.6), 0xd6e4ff, .95);
-  // terminal with curved roof, glass mullions and jet bridges (airport challenge)
-  { const x0 = 44, x1 = 82, z0 = -26, z1 = -8, h = 7, p = box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h);
-    for (let x = x0; x <= x1; x += 2) p.push(V(x, Y, z1), V(x, Y + h, z1));
-    for (let i = 0; i < 12; i++) { const a = x0 + (x1 - x0) * i / 12, b = x0 + (x1 - x0) * (i + 1) / 12; const ya = Math.sin(i / 12 * Math.PI) * 3, yb = Math.sin((i + 1) / 12 * Math.PI) * 3; p.push(V(a, Y + h + ya, z0), V(b, Y + h + yb, z0), V(a, Y + h + ya, z1), V(b, Y + h + yb, z1)); if (i % 2 === 0) p.push(V(a, Y + h + ya, z0), V(a, Y + h + ya, z1)); }
-    [-22, -12].forEach(z => p.push(V(x0, Y + 4, z), V(x0 - 9, Y + 4, z + 1), V(x0, Y + 5.4, z), V(x0 - 9, Y + 5.4, z + 1), V(x0 - 9, Y + 4, z + 1), V(x0 - 9, Y, z + 1), V(x0 - 9, Y + 4, z + 1), V(x0 - 9, Y + 5.4, z + 1)));
+  // terminal pier after Munich T2 satellite: long flat roof with solar panels, glass facade, jet bridges with gate boxes, plus the tower
+  { const x0 = 50, x1 = 62, z0 = -52, z1 = -2, h = 8, p = box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h);
+    for (let z = z0; z <= z1; z += 2.5) p.push(V(x0, Y, z), V(x0, Y + h, z));
+    for (let z = z0 + 2; z < z1 - 2; z += 4) p.push(...rect(x0 + 1.5, z, x1 - 1.5, z + 3, Y + h + 0.05));
+    p.push(V(x0, Y + 3, z0), V(x0, Y + 3, z1), V(x0, Y + 5.5, z0), V(x0, Y + 5.5, z1));
+    [-46, -34, -22, -10].forEach(z => {
+      p.push(...box(x0 - 3, z, 4, 4, 5));                        // gate box
+      p.push(V(x0 - 5, Y + 3.6, z - 0.8), V(x0 - 16, Y + 3.6, z - 0.8), V(x0 - 5, Y + 3.6, z + 0.8), V(x0 - 16, Y + 3.6, z + 0.8), V(x0 - 5, Y + 5, z - 0.8), V(x0 - 16, Y + 5, z - 0.8), V(x0 - 5, Y + 5, z + 0.8), V(x0 - 16, Y + 5, z + 0.8));
+      p.push(V(x0 - 16, Y + 3.6, z), V(x0 - 16, Y, z), V(x0 - 16.5, Y, z - 0.8), V(x0 - 15.5, Y, z + 0.8));
+    });
+    const tx = 74, tz = -40; p.push(...ring(V(tx, Y, tz), [1.4, 1.4], 'y', 20), V(tx - 1.4, Y, tz), V(tx - 1.1, Y + 24, tz), V(tx + 1.4, Y, tz), V(tx + 1.1, Y + 24, tz), V(tx, Y, tz - 1.4), V(tx, Y + 24, tz - 1.1), V(tx, Y, tz + 1.4), V(tx, Y + 24, tz + 1.1));
+    p.push(...ring(V(tx, Y + 24, tz), [3, 3], 'y', 24), ...ring(V(tx, Y + 27.5, tz), [3.6, 3.6], 'y', 24), ...ring(V(tx, Y + 28.5, tz), [2.4, 2.4], 'y', 24));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; p.push(V(tx + Math.cos(a) * 3, Y + 24, tz + Math.sin(a) * 3), V(tx + Math.cos(a) * 3.6, Y + 27.5, tz + Math.sin(a) * 3.6)); }
     drawing(p, 0xd6e4ff, .95); }
   // office building (Air Transport Scenario 2035+)
-  { const p = box(64, 22, 18, 12, 12); for (let fl = 1; fl < 4; fl++) p.push(...rect(55, 16, 73, 28, Y + fl * 3)); for (let x = 56; x <= 72; x += 2) p.push(V(x, Y, 28), V(x, Y + 12, 28)); drawing(p, 0xd6e4ff, .95); }
+  { const p = box(46, 16, 14, 10, 12); for (let fl = 1; fl < 4; fl++) p.push(...rect(39, 11, 53, 21, Y + fl * 3)); for (let x = 40; x <= 52; x += 2) p.push(V(x, Y, 21), V(x, Y + 12, 21)); drawing(p, 0xd6e4ff, .95); }
   // hydrogen tanks (DLR)
-  { const p = [], c = V(24, Y + 2.2, 28);
+  { const p = [], c = V(18, Y + 2.2, 30);
     for (let x = -5; x <= 5; x += 2.5) p.push(...ring(V(c.x + x, c.y, c.z), [2, 2], 'x', 28));
     p.push(V(c.x - 5, c.y + 2, c.z), V(c.x + 5, c.y + 2, c.z), V(c.x - 5, c.y - 2, c.z), V(c.x + 5, c.y - 2, c.z), V(c.x - 5, c.y, c.z + 2), V(c.x + 5, c.y, c.z + 2), V(c.x - 5, c.y, c.z - 2), V(c.x + 5, c.y, c.z - 2));
     p.push(...ellipsoid(V(c.x - 5, c.y, c.z), 1.4, 2, 2), ...ellipsoid(V(c.x + 5, c.y, c.z), 1.4, 2, 2));
     [-3, 3].forEach(x => p.push(V(c.x + x, Y, c.z - 1.6), V(c.x + x, c.y - 1.5, c.z - 1.6), V(c.x + x, Y, c.z + 1.6), V(c.x + x, c.y - 1.5, c.z + 1.6)));
-    p.push(...ellipsoid(V(36, Y + 3.5, 30), 3.4, 3.4, 3.4), V(33, Y, 30), V(34, Y + 1.2, 30), V(39, Y, 30), V(38, Y + 1.2, 30));
+    p.push(...ellipsoid(V(29, Y + 3.5, 32), 3.4, 3.4, 3.4), V(26, Y, 32), V(27, Y + 1.2, 32), V(32, Y, 32), V(31, Y + 1.2, 32));
     drawing(p, 0x9ef0c4, .95); }
   // small unmanned helicopter (certification project)
-  drawing(helicopter(V(40, Y, -38), 0.7, 0.8), 0x9ec0ff, .9);
+  drawing(helicopter(V(34, Y, -24), 0.7, 0.8), 0x9ec0ff, .9);
   function garage(x, z, w, d, h) { const p = [], hw = w / 2, hd = d / 2; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => p.push(V(x + i * hw, Y, z + j * hd), V(x + i * hw, Y + h + (j < 0 ? 1.2 : 0), z + j * hd))); p.push(V(x - hw, Y + h + 1.2, z - hd), V(x + hw, Y + h + 1.2, z - hd), V(x - hw, Y + h, z + hd), V(x + hw, Y + h, z + hd), V(x - hw, Y + h + 1.2, z - hd), V(x - hw, Y + h, z + hd), V(x + hw, Y + h + 1.2, z - hd), V(x + hw, Y + h, z + hd), V(x - hw, Y, z - hd), V(x + hw, Y, z - hd)); for (let k = 1; k < 4; k++) p.push(V(x - hw, Y, z - hd + d * k / 4), V(x - hw, Y + h, z - hd + d * k / 4)); return p; }
   // garage with the electric motorcycle (left)
   { const gx = -30, gz = 16, p = garage(gx, gz, 14, 10, 6), o = V(gx, Y, gz + 0.5), mb = [], wr = 1.0;
@@ -328,8 +373,29 @@
     [[0, 0, 3, 0], [1.5, 0, 1.5, 3], [4, 0, 4, 3], [4, 3, 6, 3], [6, 3, 6, 0], [7.5, 3, 7.5, 0], [7.5, 0, 8.75, 1.5], [8.75, 1.5, 10, 0], [10, 0, 10, 3]]
       .forEach(([a, b, c, d]) => p.push(V(L0.x + a * s * 0.62, yy, L0.z + b * s * 0.8), V(L0.x + c * s * 0.62, yy, L0.z + d * s * 0.8)));
     drawing(p, 0xffffff, .95); }
-  // wind turbine (start-up), far left
-  { const x = -86, z = -30, h = 26, p = [V(x, Y, z), V(x, Y + h, z)]; for (let k = 0; k < 3; k++) { const a = k / 3 * 6.283 + 0.3; p.push(V(x, Y + h, z), V(x + Math.cos(a) * 11, Y + h + Math.sin(a) * 11, z + 0.6)); } p.push(...box(x, z + 0.8, 1, 2.4, 1.2, Y + h - 0.6), ...circle(x, z, 2.2)); drawing(p, 0xd6e4ff, .95); }
+  // start-up office with the dual-mode generator on its roof: vertical-axis turbine, two curved vanes, solar sheet arc, base
+  const SU = V(-60, Y, -24);
+  { const p = box(SU.x, SU.z, 14, 10, 6); for (let x = SU.x - 6; x <= SU.x + 6; x += 2) p.push(V(x, Y + 1, SU.z + 5), V(x, Y + 5, SU.z + 5));
+    const b = Y + 6, c = V(SU.x, b + 7, SU.z);
+    p.push(...box(SU.x, SU.z, 6, 3, 0.8, b), ...box(SU.x, SU.z, 3.5, 2, 0.6, b + 0.8));   // stepped base
+    p.push(V(c.x, b + 1.4, c.z), V(c.x, b + 12.5, c.z));                                  // shaft
+    for (const sd of [-1, 1]) { for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI, a1 = (k + 1) / 10 * Math.PI; for (const yy of [b + 2, b + 7, b + 12]) { const sc = yy === b + 7 ? 1 : 0.8; p.push(V(c.x + sd * Math.sin(a0) * 1.6 * sc, yy, c.z + sd * (1 - Math.cos(a0)) * 1.2 * sc), V(c.x + sd * Math.sin(a1) * 1.6 * sc, yy, c.z + sd * (1 - Math.cos(a1)) * 1.2 * sc)); } }
+      p.push(V(c.x + sd * 1.6, b + 2, c.z + sd * 1.2), V(c.x + sd * 1.6, b + 12, c.z + sd * 1.2)); }
+    const R0 = 5.2; for (let k = 0; k < 12; k++) { const a0 = Math.PI * (0.05 + 0.9 * k / 12), a1 = Math.PI * (0.05 + 0.9 * (k + 1) / 12);  // polygon frame arc
+      const P = a => V(c.x - Math.cos(a) * R0, b + 1.6 + Math.sin(a) * R0 * 1.9, c.z); p.push(P(a0), P(a1));
+      if (k > 1 && k < 10) { const Q = a => V(c.x - Math.cos(a) * (R0 - 0.7), b + 1.6 + Math.sin(a) * (R0 - 0.7) * 1.9, c.z); p.push(Q(a0), Q(a1), P(a0), Q(a0)); } }  // solar sheet band
+    p.push(V(c.x - R0 * Math.cos(Math.PI * 0.05), b + 1.6, c.z), V(c.x - 3, b + 0.8, c.z), V(c.x + R0 * Math.cos(Math.PI * 0.05), b + 1.6, c.z), V(c.x + 3, b + 0.8, c.z));
+    drawing(p, 0x9ef0c4, .95); }
+  // University of Indonesia building with the letters on its roof
+  { const bx = -56, bz = 24, p = box(bx, bz, 18, 10, 8); for (let x = bx - 8; x <= bx + 8; x += 2) p.push(V(x, Y, bz + 5), V(x, Y + 8, bz + 5));
+    p.push(V(bx, Y + 8, bz - 2), V(bx, Y + 14, bz - 2), ...box(bx, bz - 2, 2.4, 2.4, 4, Y + 8));
+    const yy = Y + 8.05, L0 = V(bx - 6, yy, bz - 1); [[0, 3, 0, 0], [0, 0, 2.4, 0], [2.4, 0, 2.4, 3], [4, 0, 4, 3]].forEach(([a, b2, c2, d]) => p.push(V(L0.x + a * 1.3, yy, L0.z + b2 * 1.3), V(L0.x + c2 * 1.3, yy, L0.z + d * 1.3)));
+    drawing(p, 0xffffff, .95); }
+  // mountain ridge outline behind the runway
+  { const p = [], z = -200, f = x => Y + 18 + 14 * Math.sin(x * 0.02) + 9 * Math.sin(x * 0.055 + 1.3) + 5 * Math.sin(x * 0.13 + 0.4);
+    for (let x = -260; x < 260; x += 6) { p.push(V(x, f(x), z), V(x + 6, f(x + 6), z)); if ((x / 6) % 4 === 0) p.push(V(x, f(x), z), V(x + 8, Y + 4, z + 10)); }
+    for (let x = -260; x < 260; x += 6) { const g = x2 => Y + 8 + 8 * Math.sin(x2 * 0.03 + 2) ; p.push(V(x, g(x), z + 25), V(x + 6, g(x + 6), z + 25)); }
+    drawing(p, 0xb8d0ff, .7); }
 
   const grid = new T.GridHelper(500, 100, 0x3d63c4, 0x1c3478);
   grid.position.y = GROUND_Y + 0.005; grid.material.transparent = true; grid.material.opacity = 0; grid.material.depthWrite = false;
@@ -371,14 +437,16 @@
     { obj: fin, p: [0.1, 3.2, -1.6], ph: 'p', grp: 'tail', href: '#experience', b: 'Mubea Aerostructures GmbH', sh: 'Mubea', s: 'Working Student · Configuration Management', o: [1, -1] },
     { obj: wings[0], p: [7.3, 0.2, 4.4], ph: 'p', grp: 'wing', href: '#p-dbf', b: 'UAV Teams (TUM and UI)', sh: 'UAV Teams', s: 'Aerodynamics and Winglets', o: [1.1, 0.4] },
     { w: [HELI.x, Y + 2, HELI.z], ph: 'a', href: '#experience', b: 'PT Pertamina Hulu Energi', sh: 'Pertamina', s: 'Engineering Intern · Engine Maintenance', o: [0.7, -0.9] },
-    { w: [24, Y + 4.2, 28], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [0.3, 0.9] },
-    { w: [63, Y + 9, -17], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [0.4, -0.9] },
-    { w: [64, Y + 12, 22], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.5, 0.8] },
-    { w: [40, Y + 1.7, -38], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.5, -0.9] },
-    { w: [-30, Y + 3, 16.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'Motorcycle', s: 'Front Fork Foot Design', o: [-0.5, 0.9] },
-    { w: [-34, Y + 2.9, -11], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'Hyperloop', s: 'Co-Team Lead of 30 · Pod Design', o: [-0.6, -0.9] },
+    { w: [18, Y + 4.2, 30], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [0.3, 0.9] },
+    { w: [56, Y + 8, -30], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [0.4, -0.9] },
+    { w: [46, Y + 12, 16], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.5, 0.8] },
+    { w: [34, Y + 1.7, -24], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.5, -0.9] },
+    { w: [-30, Y + 3, 16.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [-0.5, 0.9] },
+    { w: [-34, Y + 2.9, -11], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'UI Hyperloop Team', s: 'Co-Team Lead', o: [-0.6, -0.9] },
     { w: [-38, Y + 7, 40], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.5, 0.8] },
-    { w: [-86, Y + 26, -30], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: "Founder · Bachelor's Thesis", o: [0.6, 0.6] }
+    { w: [SU.x, Y + 19, SU.z], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: "Founder · Dual-Mode Wind and Solar Generator", o: [-0.6, -0.6] },
+    { w: [-56, Y + 14, 22], ph: 'a', href: '#education', b: 'University of Indonesia', sh: 'UI', s: 'B.Eng. Mechanical Engineering · Most Outstanding Student #1', o: [-0.5, 0.8] },
+    { w: [-120, Y + 30, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, -0.7] }
   ];
   // keep only links that exist on the page; fall back to the projects section
   TAGS.forEach(t => { if (!document.querySelector(t.href)) t.href = document.querySelector('#projects') ? '#projects' : '#top'; });
@@ -400,8 +468,8 @@
   });
 
   /* ---------- camera path ---------- */
-  const KP = [V(0, 0.62, -6.05), V(0, 0.75, -9.5), V(5, 1.6, -17), V(15, 4.2, -12), V(19, 7.5, 9), V(4, 74, 92)];
-  const KL = [V(0, 0.35, -40), V(2, 0.4, -40), V(3, 0.2, -6), V(0, -0.2, -0.5), V(0, -0.4, 0.5), V(0, -2, -18)];
+  const KP = [V(0, 0.62, -6.05), V(0, 0.75, -9.5), V(24, 3.2, 6), V(15, 4.2, -12), V(19, 7.5, 9), V(4, 68, 100)];
+  const KL = [V(0, 0.35, -40), V(2, 0.4, -40), V(-2, 1.2, -12), V(0, -0.2, -0.5), V(0, -0.4, 0.5), V(0, -2, -30)];
   const cpos = new T.CatmullRomCurve3(KP, false, 'centripetal'), clook = new T.CatmullRomCurve3(KL, false, 'centripetal');
 
   /* ---------- state ---------- */

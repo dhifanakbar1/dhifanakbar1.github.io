@@ -52,8 +52,7 @@ img{max-width:100%;display:block}
 nav{position:fixed;inset:0 0 auto;z-index:10;color:#fff;padding-inline:max(5vw,16px);transition:background .3s,box-shadow .3s}
 nav.away{transform:translateY(-110%)}
 nav{transition:background .3s,box-shadow .3s,transform .4s}
-#intro .c0 .role span{display:block;font-size:.74em;opacity:.85;margin-top:.25em}
-#intro .c0 .role span+span{margin-top:0;font-size:.64em;opacity:.7}
+#intro .c0 .role.deg{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:clamp(15px,1.5vw,18px);font-weight:500}#intro .c0 .role.deg b{display:block;font-weight:700;color:#fff}
 #music{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(140,173,255,.45);background:rgba(8,18,48,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
 #music i{display:flex;gap:2px;align-items:flex-end;height:12px}#music i b{width:3px;height:4px;background:currentColor;border-radius:1px}
 #music.on i b{animation:eq 1.2s ease-in-out infinite}#music.on i b:nth-child(2){animation-delay:.3s}#music.on i b:nth-child(3){animation-delay:.6s}
@@ -73,7 +72,7 @@ header::before{content:"";position:absolute;inset:0;z-index:-1;background-image:
 header .wrap{width:100%;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:24px;align-items:center}
 .intro{position:relative;z-index:2}
 .hello{font-size:16px;color:#bcd0ff;margin:0 0 14px;display:flex;align-items:center;gap:10px}
-.hello i{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.18);flex:none}
+.hello i{display:none}.hello{color:#b9ffd9!important;text-shadow:0 0 6px rgba(62,224,143,.9),0 0 16px rgba(62,224,143,.55),0 0 32px rgba(62,224,143,.3)}
 header h1{font-size:clamp(44px,5.6vw,80px);line-height:.95;font-weight:800;font-stretch:118%;letter-spacing:-.025em}
 header h1 span{display:block}
 .role{font:600 clamp(19px,2.1vw,25px)/1.3 Archivo,sans-serif;font-stretch:105%;margin:22px 0 14px;color:#dfe8ff}
@@ -108,7 +107,7 @@ header p.sum{max-width:50ch;color:#c9d6f5;margin:0 0 28px;font-size:17px}
 .intro>:nth-child(2){animation-delay:.08s}.intro>:nth-child(3){animation-delay:.16s}.intro>:nth-child(4){animation-delay:.24s}.intro>:nth-child(5){animation-delay:.32s}.intro>:nth-child(6){animation-delay:.4s}
 
 .orgs{background:var(--sky2);color:#9fb3e0;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.06)}
-.orgs .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:10px 40px;justify-content:space-between}
+.orgs .wrap{display:grid;gap:14px}.orgs .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 34px}.orgs small{min-width:84px}.orgs em{display:block;font:500 13px Inter,sans-serif;color:#9fb3e0;font-style:normal;margin-top:2px}
 .orgs span{font:700 clamp(15px,1.6vw,19px) Archivo,sans-serif;font-stretch:112%;color:#e3ebff;white-space:nowrap}
 .orgs small{font-size:14px}
 
@@ -214,7 +213,7 @@ dialog#lb .in{position:relative;padding-top:48px}
 #intro .name{font:800 clamp(46px,6.6vw,92px)/.94 Archivo,Inter,sans-serif;font-stretch:118%;letter-spacing:-.025em;margin:0}
 #intro .role{font:600 clamp(18px,2vw,24px)/1.3 Archivo,sans-serif;margin:18px 0 0;color:#dfe8ff}
 #intro .hello{font-size:16px;color:#cfdcff;margin:0 0 14px;display:flex;align-items:center;gap:10px}
-#intro .hello i{width:9px;height:9px;border-radius:50%;background:#3ee08f;box-shadow:0 0 0 4px rgba(62,224,143,.2)}
+#intro .cap{pointer-events:none}#intro .hello i{display:none}#intro .hello{color:#c9ffe2;text-shadow:0 0 6px rgba(62,224,143,.95),0 0 16px rgba(62,224,143,.6),0 0 34px rgba(62,224,143,.35)}
 #intro .c1,#intro .c2{bottom:clamp(28px,7vh,72px);font:700 clamp(24px,3.2vw,42px)/1.1 Archivo,sans-serif;font-stretch:110%;padding:10px 18px;border-radius:12px;background:rgba(8,18,48,.72);opacity:var(--b1,0)}
 #intro .c2{opacity:var(--b2,0)}
 #intro .board{position:absolute;z-index:5;left:max(5vw,16px);bottom:clamp(20px,5vh,48px);width:min(460px,calc(100% - 32px));background:#05070c;border:1px solid #2b3244;border-radius:12px;padding:12px 14px 6px;font:500 14px/1.3 Inter,sans-serif;box-shadow:0 20px 50px -20px rgba(0,0,0,.7);opacity:var(--bd,0);transform:translateY(calc((1 - var(--bd,0)) * 24px));pointer-events:none}
@@ -294,7 +293,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
   <div class="cap c0">
    <p class="hello"><i></i>Available Immediately · Based in Stuttgart · Open to Relocation · Germany Work Permit</p>
    <p class="name">Dhifan<br>Kemal Akbar</p>
-   <p class="role">Aerospace Engineer<span>M.Sc. Aerospace Engineering</span><span>(Technical University of Munich)</span></p>
+   <p class="role deg"><span><b>M.Sc. Aerospace Engineering</b> Technical University of Munich</span><span><b>B.Eng. Mechanical Engineering</b> University of Indonesia</span></p>
   </div>
   <p class="cap c1">From the flight deck…</p>
   <p class="cap c2">…to the structure behind it.</p>
@@ -308,16 +307,16 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
   <div class="intro">
    <p class="hello"><i></i>Available Immediately · Based in Stuttgart · Open to Relocation · Germany Work Permit</p>
    <h1><span>Dhifan</span><span>Kemal Akbar</span></h1>
-   <div class="role">Aerospace Engineer, M.Sc. Aerospace Engineering (Technical University of Munich) <b>·</b> Certification, Structures and Human Factors</div>
+   <div class="role">M.Sc. Aerospace Engineering, Technical University of Munich <b>·</b> B.Eng. Mechanical Engineering, University of Indonesia <b>·</b> Certification, Structures, and Human Factors</div>
    <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS and the Python tools that make engineering work faster.</p>
    <div class="btns">
     <a class="btn p" href="#work">See my projects</a>
     <a class="btn" href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>LinkedIn</a>
    </div>
    <div class="facts">
-    <div><b>1.5 years</b>DLR, Airbus, Mubea</div>
-    <div><b>EASA CS-25</b>and SC Light-UAS</div>
-    <div><b>No sponsorship</b>needed for Germany</div>
+    <div><b>1.5 Years</b>of Experience</div>
+    <div><b>EASA</b>CS-23</div>
+    <div><b>Work Permit</b>in Germany</div>
    </div>
   </div>
  </div>
@@ -325,8 +324,8 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 
 <section class="orgs" aria-label="Where I have worked and studied">
  <div class="wrap">
-  <small>Worked and studied at</small>
-  <span>Airbus Defence and Space</span><span>DLR</span><span>Mubea Aerostructures</span><span>TU Munich</span><span>Pertamina</span>
+  <div class="row"><small>Worked at</small><span>Airbus Defence and Space GmbH</span><span>German Aerospace Center (DLR)</span><span>Mubea Aerostructures GmbH</span><span>PT Pertamina Hulu Energi</span></div>
+  <div class="row"><small>Studied at</small><span>Technical University of Munich<em>Aerospace Engineering</em></span><span>University of Indonesia<em>Mechanical Engineering</em></span><span>University of Twente<em>Geo-Information Systems</em></span></div>
  </div>
 </section>
 
@@ -334,14 +333,13 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  <div class="wrap">
   <div class="head">
    <div>
-    <h2>Selected projects</h2>
-    <p class="lede">Work from industry, research and student teams. Company code stays with the companies, so the figures come from my own project portfolio.</p>
+    <h2>Featured Projects</h2>
    </div>
    <div class="filter" role="group" aria-label="Filter projects">
     <button id="f-all" data-f="all" aria-pressed="true">All</button>
     <button id="f-aero" data-f="aero" aria-pressed="false">Aerospace</button>
     <button id="f-mech" data-f="mech" aria-pressed="false">Mechanical</button>
-    <button id="f-data" data-f="data" aria-pressed="false">Python and data</button>
+    <button id="f-data" data-f="data" aria-pressed="false">Python and Data</button>
     <button id="f-lead" data-f="lead" aria-pressed="false">Leadership</button>
    </div>
   </div>
@@ -402,7 +400,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  <div class="wrap">
   <div>
    <h2>Let's talk.</h2>
-   <p>I'm looking for roles in airworthiness and certification, aircraft and cabin design, structures, systems engineering and mechanical design. I can start immediately and need no visa sponsorship for Germany.</p>
+   <p>I'm looking for roles in airworthiness and certification, aircraft and cabin design, structures, systems engineering and mechanical design. I can start immediately and have a work permit in Germany.</p>
   </div>
   <div class="c">
    <a href="mailto:dhifan.akbar16@gmail.com">dhifan.akbar16@gmail.com <span>Email</span></a>
@@ -528,6 +526,6 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 <script src="js/intro.js"></script>
 <script src="js/music.js"></script>
 <script data-goatcounter="https://dhifanakbar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
-<button id="music" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Calm music: off</span></button>
+<button id="music" type="button" aria-pressed="false"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music: off</span></button>
 </body>
 </html>
