@@ -294,6 +294,68 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  .stage .tag::before{left:8px;top:10px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- redesign: projects carousel ---- */
+#projects{margin-top:clamp(24px,3vw,40px)}
+.track{display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:max(5vw,16px);scrollbar-width:none;padding:6px max(5vw,16px) 26px;margin-inline:calc(-1*max(5vw,16px))}
+@media(min-width:1340px){.track{margin-inline:calc((1240px - 100vw)/2);padding-inline:calc((100vw - 1240px)/2);scroll-padding-inline:calc((100vw - 1240px)/2)}}
+.track::-webkit-scrollbar{display:none}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;flex:0 0 min(440px,84vw);scroll-snap-align:start;display:flex;flex-direction:column;background:var(--paper);border-radius:18px;overflow:hidden;box-shadow:0 1px 2px rgba(12,23,48,.06),0 22px 50px -26px rgba(12,23,48,.35);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.pc[hidden]{display:none}
+.pc:hover{transform:translateY(-4px);box-shadow:0 30px 60px -28px rgba(12,23,48,.5)}
+.pc:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.pi{display:block;aspect-ratio:4/3;background:#fff;overflow:hidden}.pi img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}.pc:hover .pi img{transform:scale(1.05)}
+#p-thesis .pi img,#p-cert .pi img,#p-dlr .pi img,#p-airport .pi img,#p-hyperloop .pi img,#p-fork .pi img,#p-wind .pi img{object-fit:contain}#p-thesis .pi{background:#000}
+.pw{display:block;padding:20px 24px 0;font-size:13px;color:var(--mute);letter-spacing:.01em}
+.pt{display:block;padding:6px 24px 0;font:700 clamp(20px,1.7vw,24px)/1.2 Archivo,sans-serif;font-stretch:108%}
+.pn{display:flex;flex-direction:column;gap:6px;padding:16px 24px 0;margin-top:auto}.pn strong{flex:none}.pn strong{font:800 30px/1 Archivo,sans-serif;font-stretch:115%;color:var(--acc);white-space:nowrap}.pn em{font-style:normal;font-size:13.5px;line-height:1.35;color:var(--mute)}
+.pm{display:block;padding:16px 24px 22px;font-weight:600;font-size:14.5px}.pm i{font-style:normal;display:inline-block;transition:transform .3s}.pc:hover .pm i{transform:translateX(5px)}
+.cnav{display:flex;align-items:center;gap:16px;margin-top:6px}
+.arr{width:48px;height:48px;border-radius:50%;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);font:600 20px/1 Inter,sans-serif;cursor:pointer;transition:background .2s,color .2s}.arr:hover{background:var(--ink);color:var(--bg)}
+.bar{flex:1;height:3px;background:var(--rule);border-radius:3px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:margin .2s}
+/* project details: full-screen sheet */
+dialog#pd{border:0;padding:0;margin:0;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;background:var(--bg);color:var(--ink);overflow:auto}
+dialog#pd::backdrop{background:rgba(4,10,28,.7)}
+dialog#pd[open]{animation:pdIn .45s cubic-bezier(.16,1,.3,1)}@keyframes pdIn{from{transform:translateY(40px);opacity:0}}
+.pd-bar{position:sticky;top:0;display:flex;justify-content:flex-end;gap:10px;padding:16px max(4vw,16px);background:color-mix(in srgb,var(--bg) 88%,transparent);z-index:2}
+.pd-bar button{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);font:600 20px/1 Inter,sans-serif;cursor:pointer}#pd-x{background:var(--acc)!important;border-color:var(--acc)!important;color:#111!important;font-size:24px!important}
+.pd-in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 64px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:start}
+.pd-in figure{margin:0;border-radius:18px;overflow:hidden;background:#fff;position:sticky;top:90px}.pd-in figure img{width:100%;max-height:72vh;object-fit:contain;display:block}.pd-in figure.duo{display:grid;gap:2px;background:#0c1730}
+.pd-tx h3{font-size:clamp(28px,3vw,40px);line-height:1.1;margin:0 0 18px}.pd-tx .where{color:var(--mute);font-size:14.5px;margin:0 0 10px}.pd-tx ul{padding-left:20px;margin:0 0 18px}.pd-tx li{margin-bottom:10px}
+@media(max-width:860px){.pd-in{grid-template-columns:minmax(0,1fr)}.pd-in figure{position:static}}
+/* ---- skills as a spec sheet ---- */
+.skills{display:block!important;border-top:1px solid var(--ink)}
+details.spec{border-bottom:1px solid var(--rule)}
+details.spec summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:48px minmax(180px,.7fr) minmax(0,1.6fr) 28px;gap:12px 24px;align-items:baseline;padding:22px 4px}
+details.spec summary::-webkit-details-marker{display:none}
+.spec .sn{font:600 13px Inter,sans-serif;color:var(--mute)}.spec .sc{font:700 clamp(18px,1.6vw,22px)/1.2 Archivo,sans-serif;font-stretch:108%}.spec .sv{color:var(--ink);font-size:15.5px;line-height:1.7}.spec .sv b{color:var(--acc);margin:0 8px;font-weight:700}
+.spec i{width:14px;height:14px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:rotate(45deg);transition:transform .3s;justify-self:end;align-self:center}.spec[open] i{transform:rotate(-135deg)}
+.spec p{margin:0 0 22px;padding-left:72px;color:var(--mute);max-width:90ch}.spec p b{color:var(--ink)}
+details.spec summary:hover .sc{color:var(--acc)}
+@media(max-width:700px){details.spec summary{grid-template-columns:32px minmax(0,1fr) 20px}.spec .sv{grid-column:2/3}.spec i{grid-row:1}.spec p{padding-left:44px}}
+/* ---- gallery as tabs ---- */
+.gtabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 26px;border-bottom:1px solid var(--rule)}
+.gtabs button{font:600 16px Inter,sans-serif;background:none;border:0;border-bottom:3px solid transparent;padding:12px 6px 14px;margin-right:18px;color:var(--mute);cursor:pointer}
+.gtabs button small{font-size:12px;margin-left:6px;color:var(--mute);font-weight:500}
+.gtabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.gg[hidden]{display:none!important}
+.gal h3{display:none}
+#gal .gg{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}#gal .gi span.ph{aspect-ratio:4/3}
+@media(max-width:960px){#gal .gg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){#gal .gg{grid-template-columns:minmax(0,1fr)}.gtabs{flex-wrap:nowrap;overflow-x:auto}.gtabs button{white-space:nowrap}}
+
+/* ---- experience: route map ---- */
+.route{position:relative;margin:clamp(20px,3vw,36px) 0 clamp(36px,5vw,60px);border:1px solid rgba(255,255,255,.08);border-radius:18px;overflow:hidden;background:radial-gradient(120% 120% at 70% 30%,#14306f 0%,transparent 60%)}
+.route svg{display:block;width:100%;height:auto}
+.stop{position:absolute;left:var(--x);top:var(--y);transform:translate(14px,-50%);white-space:nowrap;opacity:0;transition:opacity .6s}
+.route.go .stop{opacity:1}.route.go .stop:nth-of-type(2){transition-delay:.2s}.route.go .stop:nth-of-type(3){transition-delay:1.2s}.route.go .stop:nth-of-type(4){transition-delay:1.9s}.route.go .stop:nth-of-type(5){transition-delay:2.5s}
+.stop b{display:block;font:700 clamp(15px,1.6vw,20px)/1.1 Archivo,sans-serif;font-stretch:110%}
+.stop span{display:block;font-size:clamp(11px,1.05vw,13.5px);color:#b7c6ea;margin-top:3px}
+.stop.up{transform:translate(14px,-115%)}.stop.dn{transform:translate(14px,12%)}
+.stop.lft{transform:translate(calc(-100% - 16px),-50%);text-align:right}.stop.lft.up{transform:translate(calc(-100% - 10px),-115%)}
+@media(max-width:700px){.stop span{display:none}}
+#zoomer{position:absolute;inset:0;transition:transform .75s cubic-bezier(.65,0,.25,1),filter .75s}
+#zoomer.fly{filter:blur(1.5px)}
+#intro .hint{position:absolute;z-index:6;left:50%;width:max-content;max-width:90vw;bottom:22px;transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:999px;background:rgba(6,16,44,.82);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 14px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -308,10 +370,13 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 
 <section id="intro" aria-label="Introduction">
  <div class="pin">
-  <canvas id="gl" aria-hidden="true"></canvas>
   <div id="photo"><img src="img/cockpit.webp" srcset="img/cockpit-s.webp 720w, img/cockpit.webp 1200w" sizes="100vw" width="1200" height="1600" alt="Dhifan Kemal Akbar giving a thumbs up from the cockpit of an Airbus A380" fetchpriority="high"></div>
+  <div id="zoomer">
+  <canvas id="gl" aria-hidden="true"></canvas>
   <svg id="wires" aria-hidden="true"></svg>
   <div id="tags"></div>
+  </div>
+  <p class="hint" id="hint">Click a Building or Label to Explore</p>
   <div class="cap c0">
    <p class="hello two"><i></i><span>Available Immediately · Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
    <p class="name"><span class="nw">Dhifan Kemal</span><br><span class="nw">Akbar</span></p>
@@ -379,6 +444,20 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <section class="band exp" id="experience">
  <div class="wrap">
   <div class="head"><div><h2>Experience</h2><p class="lede">About 1.5 years across aerospace and energy, most of it in Germany.</p></div></div>
+  <div class="route" aria-label="My route: Jakarta 2019, Enschede 2021, Munich 2023, Stuttgart 2026">
+   <svg viewBox="0 0 1200 380" role="img" aria-hidden="true">
+    <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="rgba(160,190,255,.18)"/></pattern></defs>
+    <rect width="1200" height="380" fill="url(#dots)"/>
+    <path id="rt" d="M1060 300 C 860 40, 420 -20, 190 92 C 300 160, 450 205, 560 212 C 530 170, 480 158, 420 166" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2" stroke-dasharray="6 8"/>
+    <path id="rtOn" d="M1060 300 C 860 40, 420 -20, 190 92 C 300 160, 450 205, 560 212 C 530 170, 480 158, 420 166" fill="none" stroke="#ff6a13" stroke-width="2.5" stroke-linecap="round"/>
+    <g fill="#0a1b46" stroke="#ff6a13" stroke-width="3"><circle cx="1060" cy="300" r="7"/><circle cx="190" cy="92" r="7"/><circle cx="560" cy="212" r="7"/><circle cx="420" cy="166" r="8" fill="#ff6a13"/></g>
+    <g id="rplane"><path d="M-12 0 L10 0 M2 -9 L5 0 L2 9 M-10 -4 L-8 0 L-10 4" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+   </svg>
+   <div class="stop lft" style="--x:88.3%;--y:79%"><b>Jakarta</b><span>2019 · University of Indonesia · Pertamina</span></div>
+   <div class="stop up" style="--x:15.8%;--y:24.2%"><b>Enschede</b><span>2021 · University of Twente</span></div>
+   <div class="stop dn" style="--x:46.7%;--y:55.8%"><b>Munich</b><span>2023 · TUM · Airbus Defence and Space</span></div>
+   <div class="stop now lft up" style="--x:35%;--y:43.7%"><b>Stuttgart</b><span>2026 · DLR · Based Here</span></div>
+  </div>
   <div id="tl"></div>
  </div>
 </section>
@@ -432,6 +511,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
  <div class="wrap"><small>© 2026 Dhifan Kemal Akbar · Stuttgart, Germany · Music: The Sound of Indonesia, "Tanah Airku" by Addie MS</small></div>
 </footer>
 
+<dialog id="pd" aria-label="Project details"><div class="pd-bar"><button id="pd-p" type="button" aria-label="Previous project">←</button><button id="pd-n" type="button" aria-label="Next project">→</button><button id="pd-x" type="button" aria-label="Close">×</button></div><div class="pd-in"></div></dialog>
 <dialog id="lb" aria-label="Enlarged picture"><div class="in"><button id="lb-x" aria-label="Close">×</button><img id="lb-img" alt=""><p id="lb-cap"></p></div></dialog>
 
 <script>
@@ -483,7 +563,17 @@ const P=[
   b:["Mapped wind suitability across Indonesia, then designed the turbine with CFD in ANSYS and structural analysis in Autodesk Inventor.","Built a prototype with a 2.5 m/s start-up wind speed and won 13 awards at 3 international exhibitions."],
   g:["Autodesk Inventor","CFD","Founder"]}
 ];
-document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id="p-${p.img}" data-t="${p.t}"><figure${p.img2?' class="duo"':''}><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async">${p.img2?`<img src="img/${p.img2}.webp" alt="${p.alt2}" loading="lazy" decoding="async">`:''}</figure><div><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div></article>`).join('');
+const card=(p,k)=>`<button class="pc" type="button" id="p-${p.img}" data-k="${k}" data-t="${p.t}"><span class="pi"><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async"></span><span class="pw">${p.w}</span><span class="pt">${p.h}</span><span class="pn"><strong>${p.n}</strong><em>${p.r}</em></span><span class="pm">View project <i aria-hidden="true">→</i></span></button>`;
+document.getElementById('projects').innerHTML=`<div class="track" id="track">${P.map(card).join('')}</div><div class="cnav"><button class="arr" id="prv" type="button" aria-label="Previous projects">←</button><div class="bar"><i id="barI"></i></div><button class="arr" id="nxt" type="button" aria-label="Next projects">→</button></div>`;
+const pd=document.getElementById('pd'),track=document.getElementById('track');let cur=0;
+function openP(k){cur=k;const p=P[k];pd.querySelector('.pd-in').innerHTML=`<figure${p.img2?' class="duo"':''}><img src="img/${p.img}.webp" alt="${p.alt}">${p.img2?`<img src="img/${p.img2}.webp" alt="${p.alt2}">`:''}</figure><div class="pd-tx"><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div>`;if(!pd.open)pd.showModal?pd.showModal():pd.setAttribute('open','');pd.scrollTop=0;}
+track.addEventListener('click',e=>{const c=e.target.closest('.pc');if(c)openP(+c.dataset.k)});
+document.getElementById('pd-x').onclick=()=>pd.close();pd.addEventListener('click',e=>{if(e.target===pd)pd.close()});
+const vis=()=>P.map((p,k)=>k).filter(k=>!document.getElementById('p-'+P[k].img).hidden);
+document.getElementById('pd-n').onclick=()=>{const v=vis();openP(v[(v.indexOf(cur)+1)%v.length])};document.getElementById('pd-p').onclick=()=>{const v=vis();openP(v[(v.indexOf(cur)-1+v.length)%v.length])};
+const step=()=>(track.querySelector('.pc:not([hidden])')||{offsetWidth:400}).offsetWidth+20;
+document.getElementById('nxt').onclick=()=>track.scrollBy({left:step(),behavior:'smooth'});document.getElementById('prv').onclick=()=>track.scrollBy({left:-step(),behavior:'smooth'});
+const bar=()=>{const m=track.scrollWidth-track.clientWidth;document.getElementById('barI').style.width=(m>0?Math.max(12,(track.clientWidth/track.scrollWidth)*100):100)+'%';document.getElementById('barI').style.marginLeft=(m>0?track.scrollLeft/track.scrollWidth*100:0)+'%';};track.addEventListener('scroll',bar,{passive:true});addEventListener('resize',bar);bar();
 
 const J=[
  ["Jan to Jul 2026","Student Researcher","German Aerospace Center (DLR)","Modelled a solar fuel pathway for sustainable aviation fuel in Python and Pyomo, cut solve time from an aborted five-hour run to under five minutes, and ran techno-economic and life cycle assessments across six locations.",6],
@@ -501,7 +591,8 @@ const S=[
  ["Configuration and PLM",["Configuration Management","Change Process","Configuration-Difference Analysis"]],
  ["Projects and People",["Work Packages and Planning","Budgets up to €20,000","Sponsor Negotiation","Presenting to Leadership","Leading Teams of 30"]]
 ];
-document.getElementById('sk').innerHTML=S.map(s=>`<div class="sk"><h3>${s[0]}</h3><div>${s[1].map(x=>`<span>${x}</span>`).join('')}</div></div>`).join('');
+const U={"Certification and Regulation":"Master's thesis at Airbus Defence and Space (CS-25), the unmanned helicopter certification project (SORA, SC Light-UAS), and EN 9100 work at Mubea Aerostructures.","Design and Analysis":"TUfast front fork foot (CATIA V5, ANSYS, topology optimisation), the hybrid wind turbine (Inventor, ANSYS Fluent), the UAV module (XFLR5) and the hyperloop pod.","Systems and Requirements":"Thesis acceptance criteria, hyperloop work packages and braking trade study, and the UAV team's data exchange between sub-teams.","Programming and Data":"Thesis computer vision pipeline (OpenCV), DLR fuel pathway model (Pyomo), airport flow forecasting (XGBoost, FastAPI) and validation macros at Mubea.","Configuration and PLM":"Working student in configuration management at Mubea Aerostructures, on A320 design data and change processes.","Projects and People":"Co-leading the 30-person hyperloop team, founding the wind turbine start-up (€20,000 raised) and leading Indonesia MUN."};
+document.getElementById('sk').innerHTML=S.map((s,k)=>`<details class="spec"${k===0?' open':''}><summary><span class="sn">${String(k+1).padStart(2,'0')}</span><span class="sc">${s[0]}</span><span class="sv">${s[1].join('<b>·</b>')}</span><i aria-hidden="true"></i></summary><p><b>Where I used it:</b> ${U[s[0]]||''}</p></details>`).join('');
 
 
 const G=[
@@ -535,19 +626,28 @@ const G=[
   ["akys","Third Prize, ASEAN-Korea Youth Bridging Program","Awarded by the National Council of Youth Organizations in Korea, Seoul (2022)."],
   ["iaf","2nd Winner, Indonesia Accounting Fair","Business Case Competition at the 23rd Indonesia Accounting Fair, with my team."]]]
 ];
-document.getElementById('gal').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="gg">${g[1].map(i=>`<button class="gi" type="button" id="g-${i[0]}" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
+document.getElementById('gal').innerHTML=`<div class="gtabs" role="tablist">${G.map((g,k)=>`<button role="tab" type="button" aria-selected="${k===0}" data-g="${k}">${g[0]}<small>${g[1].length}</small></button>`).join('')}</div>`+G.map((g,k)=>`<div class="gg" data-g="${k}"${k?' hidden':''}>${g[1].map(i=>`<button class="gi" type="button" id="g-${i[0]}" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
+const gtab=k=>{document.querySelectorAll('.gtabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.g==k));document.querySelectorAll('#gal .gg').forEach(g=>g.hidden=g.dataset.g!=k);};
+document.querySelector('.gtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)gtab(b.dataset.g)});
 const lb=document.getElementById('lb'),lbi=document.getElementById('lb-img'),lbc=document.getElementById('lb-cap');
 document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;const im=b.querySelector('img');lbi.src=im.src;lbi.alt=im.alt;lbc.textContent=b.querySelector('b').textContent+'. '+b.querySelector('small').textContent;if(lb.showModal)lb.showModal();else lb.setAttribute('open','')});
 document.getElementById('lb-x').addEventListener('click',()=>lb.close());
 lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
 
-const bs=[...document.querySelectorAll('.filter button')],rows=[...document.querySelectorAll('.proj')];
+const bs=[...document.querySelectorAll('.filter button')],rows=[...document.querySelectorAll('.pc')];
 bs.forEach(b=>b.addEventListener('click',()=>{
  bs.forEach(x=>x.setAttribute('aria-pressed',x===b));
  const f=b.dataset.f;
- rows.forEach(r=>r.hidden=!(f==='all'||r.dataset.t.split(' ').includes(f)));
+ rows.forEach(r=>r.hidden=!(f==='all'||r.dataset.t.split(' ').includes(f)));track.scrollTo({left:0});bar();
 }));
 
+const deep=(hh,scroll=true)=>{const h=(typeof hh==='string'?hh:location.hash).slice(1);if(h.startsWith('p-')){const k=P.findIndex(p=>'p-'+p.img===h);if(k>=0){if(scroll)document.getElementById('work').scrollIntoView();openP(k);}}else if(h.startsWith('g-')){const b=document.getElementById(h);if(b){gtab(b.closest('.gg').dataset.g);if(scroll)document.getElementById('more').scrollIntoView();b.click();}}};
+window.openDeep=h=>deep(h,false);
+addEventListener('hashchange',()=>deep());if(/^#[pg]-/.test(location.hash))addEventListener('load',()=>setTimeout(deep,300));
+
+{const r=document.querySelector('.route');if(r){const on=document.getElementById('rtOn'),pl=document.getElementById('rplane'),L=on.getTotalLength();on.style.strokeDasharray=L;on.style.strokeDashoffset=L;pl.setAttribute('transform',`translate(1060 300)`);
+const run=()=>{r.classList.add('go');const t0=performance.now(),D=3000;const f=n=>{const k=Math.min(1,(n-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,d=e*L;on.style.strokeDashoffset=L-d;const a=on.getPointAtLength(d),b=on.getPointAtLength(Math.min(L,d+1));pl.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3})`);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){on.style.strokeDashoffset=0;r.classList.add('go');}else new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){o.disconnect();run()}},{threshold:.4}).observe(r);}}
 const nav=document.getElementById('nav');
 const onScroll=()=>nav.classList.toggle('solid',scrollY>40);
 addEventListener('scroll',onScroll,{passive:true});onScroll();

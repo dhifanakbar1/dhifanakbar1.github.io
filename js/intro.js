@@ -645,7 +645,7 @@
   cv.after(fids);
   const FW = 1800, FH = 600, corners = [V(-32, 10.67, 0), V(32, 10.67, 0), V(32, -10.67, 0), V(-32, -10.67, 0)];
   function placeBoard(op) {
-    fids.style.opacity = op; fids.style.visibility = op < 0.01 ? 'hidden' : 'visible'; if (op < 0.01) return;
+    fids.style.opacity = op; fids.style.visibility = op < 0.01 ? 'hidden' : 'visible'; { const hn = document.getElementById('hint'); if (hn) hn.style.opacity = op > 0.95 ? 1 : 0; } if (op < 0.01) return;
     board.updateMatrixWorld(); const q = corners.map(c => { const v = c.clone().applyMatrix4(board.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; });
     const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
     const ax = ((x1 - x0) + (x2 - x3)) / 2 / FW, ay = ((y1 - y0) + (y2 - y3)) / 2 / FW, bx = ((x3 - x0) + (x2 - x1)) / 2 / FH, by = ((y3 - y0) + (y2 - y1)) / 2 / FH;
@@ -688,9 +688,22 @@
     t.el = a; t.dot = d; t.ln = ln; t.v = new T.Vector3(...(t.p || t.w));
     const on = () => { if (t.grp) hl = t.grp; else hlA = t.id; a.classList.add('on'); sizesDirty = true; apply(); };
     const off = () => { if (t.grp) hl = null; else hlA = null; a.classList.remove('on'); sizesDirty = true; apply(); };
+    a.addEventListener('click', e => { if (fly(t)) e.preventDefault(); });
     a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off);
   });
 
+  // clicking a label flies the view towards it, then opens that project or picture in place (the intro stays where it is)
+  const zoomer = document.getElementById('zoomer'), hint = document.getElementById('hint');
+  function fly(t) {
+    if (!/^#[pg]-/.test(t.href) || !window.openDeep) return false;
+    const r = t.dot.getBoundingClientRect(), b = intro.querySelector('.pin').getBoundingClientRect();
+    zoomer.style.transformOrigin = `${r.left + r.width / 2 - b.left}px ${r.top + r.height / 2 - b.top}px`;
+    zoomer.classList.add('fly'); zoomer.style.transform = 'scale(2.2)';
+    setTimeout(() => window.openDeep(t.href), 650);
+    return true;
+  }
+  const land = () => { zoomer.style.transform = ''; zoomer.classList.remove('fly'); };
+  ['pd', 'lb'].forEach(id => { const d = document.getElementById(id); if (d) d.addEventListener('close', land); });
   // hover the plane or a drawing -> light it up together with its label; click -> go to that section
   const ray = new T.Raycaster(), mp = new T.Vector2();
   let hoverKey = null;
@@ -705,7 +718,7 @@
     TAGS.forEach(t => t.el.classList.toggle('on', !!key && (t.grp ? t.grp === hl : t.id === hlA)));
     sizesDirty = true; cv.style.cursor = key ? 'pointer' : ''; apply();
   });
-  intro.addEventListener('click', e => { if (!hoverKey || (e.target.closest && e.target.closest('a,button'))) return; const t = TAGS.find(t => t.grp ? 'p:' + t.grp === hoverKey : 'a:' + t.id === hoverKey); if (t) location.hash = t.href; });
+  intro.addEventListener('click', e => { if (!hoverKey || (e.target.closest && e.target.closest('a,button'))) return; const t = TAGS.find(t => t.grp ? 'p:' + t.grp === hoverKey : 'a:' + t.id === hoverKey); if (t && !fly(t)) location.hash = t.href; });
 
 
   /* ---------- camera path ---------- */
