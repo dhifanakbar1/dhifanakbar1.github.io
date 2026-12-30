@@ -365,6 +365,24 @@ dialog#cvd::backdrop{background:rgba(4,10,28,.8)}
 .cvl a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:16px;transition:color .2s,padding .25s}
 .cvl a span{color:var(--acc);font-size:13px;white-space:nowrap}
 .cvl a:hover,.cvl a:focus-visible{color:var(--acc);padding-left:8px}
+.hire{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:22px}
+.hire>span{font-size:13.5px;color:#9fb3e0;font-weight:600;margin-right:2px}
+#hireB{display:flex;flex-wrap:wrap;gap:8px}
+#hireB button{font:500 13.5px Inter,sans-serif;min-height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+#hireB button:hover{border-color:#fff}
+#hireB button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#111}
+#rolebar{position:fixed;z-index:9;left:50%;transform:translateX(-50%);top:76px;display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;justify-content:center;padding:8px 10px 8px 18px;border-radius:999px;background:rgba(8,18,48,.92);border:1px solid rgba(255,255,255,.16);color:#fff;font-size:14px;box-shadow:0 12px 30px rgba(0,0,0,.3);max-width:94vw;transition:top .4s}
+#rolebar[hidden]{display:none}
+#rolebar i{font-style:normal}#rolebar .sm{display:none}
+@media(max-width:700px){#rolebar{top:auto;bottom:14px;left:12px;transform:none;flex-wrap:nowrap;gap:12px;font-size:13px;padding:5px 5px 5px 14px;max-width:calc(100vw - 150px);white-space:nowrap}#rolebar .lg{display:none}#rolebar .sm{display:inline;font-size:16px;line-height:1}#rolebar>span{overflow:hidden;text-overflow:ellipsis}}
+#rolebar b{color:var(--acc)}#rolebar a{color:#fff;font-weight:600}
+#rolebar button{font:600 13px Inter,sans-serif;border:0;border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.12);color:#fff;cursor:pointer}
+nav.away+#rolebar{display:none}
+.pc.match{outline:2px solid var(--acc);outline-offset:-2px}
+.pc .rel{display:none;position:absolute;top:14px;left:14px;z-index:2;background:var(--acc);color:#111;font:700 12px Inter,sans-serif;padding:5px 10px;border-radius:999px;letter-spacing:.02em}
+.pc{position:relative}.pc.match .rel{display:block}
+details.spec.hl .sc{color:var(--acc)}
+details.spec.hl summary .sn::after{content:" ●";color:var(--acc)}
 </style>
 </head>
 <body>
@@ -376,6 +394,7 @@ dialog#cvd::backdrop{background:rgba(4,10,28,.8)}
   <a class="cta" href="#contact">Contact</a>
  </div>
 </nav>
+<div id="rolebar" hidden><span><i class="lg">Showing: </i><b id="rbN"></b></span><a id="rbCV" href="#" download><i class="lg">Get This </i>CV ↓</a><button type="button" id="rbX" aria-label="Show everything"><i class="lg">Show Everything</i><i class="sm">×</i></button></div>
 
 <section id="intro" aria-label="Introduction">
  <div class="pin">
@@ -410,6 +429,7 @@ dialog#cvd::backdrop{background:rgba(4,10,28,.8)}
     <button class="btn" type="button" data-cv><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>Download CV</button>
     <a class="btn" href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>LinkedIn</a>
    </div>
+   <div class="hire" role="group" aria-label="Hiring for"><span>Hiring For:</span><div id="hireB"></div></div>
    <div class="facts">
     <div><b>1.5 Years</b>of Experience</div>
     <div><b>EASA</b>CS-25</div>
@@ -575,7 +595,7 @@ const P=[
   b:["Mapped wind suitability across Indonesia, then designed the turbine with CFD in ANSYS and structural analysis in Autodesk Inventor.","Built a prototype with a 2.5 m/s start-up wind speed and won 13 awards at 3 international exhibitions."],
   g:["Autodesk Inventor","CFD","Founder"]}
 ];
-const card=(p,k)=>`<button class="pc" type="button" id="p-${p.img}" data-k="${k}" data-t="${p.t}"><span class="pi"><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async"></span><span class="pw">${p.w}</span><span class="pt">${p.h}</span><span class="pn"><strong>${p.n}</strong><em>${p.r}</em></span><span class="pm">View project <i aria-hidden="true">→</i></span></button>`;
+const card=(p,k)=>`<button class="pc" type="button" id="p-${p.img}" data-k="${k}" data-t="${p.t}"><span class="rel">Relevant to You</span><span class="pi"><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async"></span><span class="pw">${p.w}</span><span class="pt">${p.h}</span><span class="pn"><strong>${p.n}</strong><em>${p.r}</em></span><span class="pm">View project <i aria-hidden="true">→</i></span></button>`;
 document.getElementById('projects').innerHTML=`<div class="track" id="track">${P.map(card).join('')}</div><div class="cnav"><button class="arr" id="prv" type="button" aria-label="Previous projects">←</button><div class="bar"><i id="barI"></i></div><button class="arr" id="nxt" type="button" aria-label="Next projects">→</button></div>`;
 const pd=document.getElementById('pd'),track=document.getElementById('track');let cur=0;
 function openP(k){cur=k;const p=P[k];pd.querySelector('.pd-in').innerHTML=`<figure${p.img2?' class="duo"':''}><img src="img/${p.img}.webp" alt="${p.alt}">${p.img2?`<img src="img/${p.img2}.webp" alt="${p.alt2}">`:''}</figure><div class="pd-tx"><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div>`;if(!pd.open)pd.showModal?pd.showModal():pd.setAttribute('open','');pd.scrollTop=0;}
@@ -657,6 +677,38 @@ const deep=(hh,scroll=true)=>{const h=(typeof hh==='string'?hh:location.hash).sl
 window.openDeep=h=>deep(h,false);
 {const cvd=document.getElementById('cvd');document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();cvd.showModal();}));cvd.querySelector('.x').onclick=()=>cvd.close();cvd.addEventListener('click',e=>{if(e.target===cvd)cvd.close();});cvd.querySelectorAll('.cvl a').forEach(a=>a.addEventListener('click',()=>{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'cv-'+a.textContent.replace(/PDF.*/,'').trim(),event:true});setTimeout(()=>cvd.close(),300);}));if(location.hash==='#cv')addEventListener('load',()=>cvd.showModal());}
 addEventListener('hashchange',()=>deep());if(/^#[pg]-/.test(location.hash))addEventListener('load',()=>setTimeout(deep,300));
+// role mode: the visitor says what they hire for and the page reorders itself
+const ROLES={
+ cert:{n:"Certification",cv:"Airworthiness",p:["thesis","cert","sisal","dbf"],s:[0,2]},
+ design:{n:"Design and Structures",cv:"Aircraft_Design",p:["fork","sisal","dbf","hyperloop","wind"],s:[1,0]},
+ hf:{n:"Human Factors and Systems",cv:"Human_Factors",p:["thesis","hyperloop","dbf","cert"],s:[2,0,3]},
+ mech:{n:"Mechanical",cv:"Mechanical",p:["fork","wind","hyperloop","dbf"],s:[1]},
+ config:{n:"Configuration and PLM",cv:"Configuration",p:["thesis","fork","cert"],s:[4,0]},
+ energy:{n:"Energy and Research",cv:"Energy_Research",p:["dlr","wind","sisal","airport"],s:[3]},
+ data:{n:"Python and Data",cv:"Python_Data",p:["dlr","airport","thesis","fork"],s:[3]},
+ pm:{n:"Consulting and Projects",cv:"Consulting_PM",p:["hyperloop","wind","sisal","airport"],s:[5,2]}
+};
+const hireB=document.getElementById('hireB'),rb=document.getElementById('rolebar');
+hireB.innerHTML=Object.entries(ROLES).map(([k,r])=>`<button type="button" data-role="${k}" aria-pressed="false">${r.n}</button>`).join('');
+const cards0=[...track.querySelectorAll('.pc')],specs=[...document.querySelectorAll('#sk details.spec')];
+function setRole(k,quiet){
+ const r=ROLES[k];
+ hireB.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.role===k));
+ document.getElementById('f-all').click();
+ const order=r?[...r.p.map(i=>cards0.find(c=>c.id==='p-'+i)),...cards0.filter(c=>!r.p.includes(c.id.slice(2)))]:cards0;
+ order.forEach(c=>{track.appendChild(c);c.classList.toggle('match',!!r&&r.p.includes(c.id.slice(2)));});
+ specs.forEach((d,i)=>{const m=!!r&&r.s.includes(i);d.classList.toggle('hl',m);d.open=r?m:i===0;});
+ track.scrollTo({left:0});bar();
+ rb.hidden=!r;
+ if(r){document.getElementById('rbN').textContent=r.n;const a=document.getElementById('rbCV');a.href=`cv/CV_Dhifan_Kemal_Akbar_${r.cv}.pdf`;try{sessionStorage.role=k}catch(e){}
+  if(!quiet&&window.goatcounter&&goatcounter.count)goatcounter.count({path:'role-'+k,event:true});}
+ else{try{delete sessionStorage.role}catch(e){}}
+ const u=new URL(location.href);if(r)u.searchParams.set('for',k);else u.searchParams.delete('for');history.replaceState(null,'',u);
+}
+hireB.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.role;setRole(b.getAttribute('aria-pressed')==='true'?null:k);if(b.getAttribute('aria-pressed')==='true')setTimeout(()=>document.getElementById('work').scrollIntoView({behavior:'smooth'}),250);});
+document.getElementById('rbX').onclick=()=>setRole(null);
+document.querySelectorAll('#cvd .cvl a').forEach(a=>a.addEventListener('click',()=>{const k=Object.keys(ROLES).find(k=>a.getAttribute('href').endsWith('_'+ROLES[k].cv+'.pdf'));if(k)setRole(k);}));
+{const q=new URLSearchParams(location.search).get('for');let k=q&&ROLES[q]?q:null;if(!k){try{k=ROLES[sessionStorage.role]?sessionStorage.role:null}catch(e){}}if(k)setRole(k,true);}
 if(!location.hash){scrollTo(0,0);addEventListener('load',()=>scrollTo(0,0));}
 
 {const r=document.querySelector('.route');if(r){const on=document.getElementById('rtOn'),pl=document.getElementById('rplane'),L=on.getTotalLength();on.style.strokeDasharray=L;on.style.strokeDashoffset=L;pl.setAttribute('transform',`translate(1060 300)`);
