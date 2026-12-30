@@ -399,15 +399,15 @@ html[lang=de] header .role.lines span{white-space:normal}
 .snaps{display:none}
 @media(min-width:961px){header.about .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
 .snaps{display:block;position:relative;height:min(560px,44vw);margin-left:auto;width:100%;max-width:520px}
-.sn{position:absolute;display:block;background:#f6f1e4;padding:10px 10px 0;border-radius:6px;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);text-decoration:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),z-index 0s .2s}
-.sn img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
-.sn span{display:block;padding:9px 2px 11px;font:600 13.5px Inter,sans-serif;color:#0a1b46}
-.sn.s1{width:58%;left:0;top:4%;transform:rotate(-5deg);z-index:2}
-.sn.s2{width:62%;right:0;top:30%;transform:rotate(4deg);z-index:3}
-.sn.s3{width:50%;left:8%;bottom:0;transform:rotate(-2deg);z-index:1}
-.sn.s3 img{object-position:50% 20%}
-.sn:hover,.sn:focus-visible{transform:rotate(0) scale(1.04);z-index:5;transition:transform .45s cubic-bezier(.2,.8,.2,1)}}
-@media(min-width:961px) and (prefers-reduced-motion:no-preference){.sn{animation:snapIn .8s cubic-bezier(.2,.8,.2,1) both}.sn.s2{animation-delay:.12s}.sn.s3{animation-delay:.24s}}
+.snp{position:absolute;display:block;background:#f6f1e4;padding:10px 10px 0;border-radius:6px;box-shadow:0 24px 50px -18px rgba(0,0,0,.6);text-decoration:none;transition:transform .45s cubic-bezier(.2,.8,.2,1),z-index 0s .2s}
+.snp img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:3px}
+.snp span{display:block;padding:9px 2px 11px;font:600 13.5px Inter,sans-serif;color:#0a1b46}
+.snp.s1{width:58%;left:0;top:4%;transform:rotate(-5deg);z-index:2}
+.snp.s2{width:62%;right:0;top:30%;transform:rotate(4deg);z-index:3}
+.snp.s3{width:50%;left:8%;bottom:0;transform:rotate(-2deg);z-index:1}
+.snp.s3 img{object-position:50% 20%}
+.snp:hover,.snp:focus-visible{transform:rotate(0) scale(1.04);z-index:5;transition:transform .45s cubic-bezier(.2,.8,.2,1)}}
+@media(min-width:961px) and (prefers-reduced-motion:no-preference){.snp{animation:snapIn .8s cubic-bezier(.2,.8,.2,1) both}.snp.s2{animation-delay:.12s}.snp.s3{animation-delay:.24s}}
 @keyframes snapIn{from{opacity:0;translate:0 30px}}
 </style>
 </head>
@@ -462,9 +462,9 @@ html[lang=de] header .role.lines span{white-space:normal}
    </div>
   </div>
   <div class="snaps" aria-label="Photos from my work">
-   <a class="sn s1" href="#g-sim"><img src="img/sim.webp" alt="In the Diamond flight simulator at TUM" loading="lazy"><span>Flight Simulator, TUM</span></a>
-   <a class="sn s2" href="#p-sisal"><img src="img/sisal.webp" alt="The winning team at Safran in Paris" loading="lazy"><span>Winning at Safran, Paris</span></a>
-   <a class="sn s3" href="#g-speak"><img src="img/speak.webp" alt="Speaking at an international youth forum" loading="lazy"><span>Speaking at a Youth Forum</span></a>
+   <a class="snp s1" href="#g-sim"><img src="img/sim.webp" alt="In the Diamond flight simulator at TUM" loading="lazy"><span>Flight Simulator, TUM</span></a>
+   <a class="snp s2" href="#p-sisal"><img src="img/sisal.webp" alt="The winning team at Safran in Paris" loading="lazy"><span>Winning at Safran, Paris</span></a>
+   <a class="snp s3" href="#g-speak"><img src="img/speak.webp" alt="Speaking at an international youth forum" loading="lazy"><span>Speaking at a Youth Forum</span></a>
   </div>
  </div>
 </header>
