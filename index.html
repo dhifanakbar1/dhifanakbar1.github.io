@@ -112,7 +112,17 @@ header p.sum{max-width:50ch;color:#c9d6f5;margin:0 0 28px;font-size:17px}
 
 .orgs{background:var(--sky2);color:#9fb3e0;padding:22px max(5vw,16px);border-top:1px solid rgba(255,255,255,.06)}
 .orgs .wrap{display:grid;gap:14px}.orgs .row{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 34px}.orgs small{min-width:84px}.orgs em{display:block;font:500 13px Inter,sans-serif;color:#9fb3e0;font-style:normal;margin-top:2px}
-.orgs span{font:700 clamp(15px,1.6vw,19px) Archivo,sans-serif;font-stretch:112%;color:#e3ebff;white-space:nowrap}
+.orgs{background:#fff!important;color:#5a6785!important;border-top:1px solid var(--rule)!important}.orgs .row{align-items:flex-start!important;gap:18px 44px!important}.orgs small{padding-top:16px}.orgs .wrap{gap:26px!important}
+.orgs .lg{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}.orgs .lg img{height:52px;width:auto}.orgs figcaption{font:500 13px Inter,sans-serif;color:#5a6785;white-space:nowrap}
+@media(max-width:600px){.orgs .lg img{height:34px}.orgs .row{gap:14px 24px!important}.orgs small{flex-basis:100%;padding-top:0}.orgs figcaption{font-size:11.5px}}
+#p-thesis figure{background:#000}
+.role.lines span{display:block;white-space:nowrap}
+header .role.lines{font-size:clamp(14px,1.75vw,22px)}
+header p.sum{max-width:min(100%,62ch)!important}
+@media(min-width:961px){header .wrap{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)!important}}
+@media(max-width:600px){header .role.lines{font-size:3.05vw}}
+.rs{display:inline-grid;max-width:100%}.rs p.sum{width:0;min-width:100%;max-width:none!important}
+header .hello.two{display:flex!important;flex-direction:column!important;align-items:flex-start!important}
 .orgs small{font-size:14px}
 
 .filter{display:flex;flex-wrap:wrap;gap:8px}
@@ -284,7 +294,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <nav id="nav" aria-label="Main">
  <div class="wrap">
   <a class="me" href="#top">Dhifan Kemal Akbar</a>
-  <div class="links"><a href="#work">Projects</a><a href="#more">CAD and more</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
+  <div class="links"><a href="#work">Projects</a><a href="#more">CAD and More</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
   <a class="cta" href="#contact">Contact</a>
  </div>
 </nav>
@@ -312,15 +322,15 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
   <div class="intro">
    <p class="hello two"><i></i><span>Available Immediately · Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
    <h1><span class="nw">Dhifan Kemal</span><span class="nw">Akbar</span></h1>
-   <div class="role">M.Sc. Aerospace Engineering, Technical University of Munich <b>·</b> B.Eng. Mechanical Engineering, University of Indonesia <b>·</b> Certification, Structures, and Human Factors</div>
-   <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS and the Python tools that make engineering work faster.</p>
+   <div class="rs"><div class="role lines"><span>M.Sc. Aerospace Engineering, Technical University of Munich</span><span>B.Eng. Mechanical Engineering, University of Indonesia</span><span>Certification, Structures, and Human Factors</span></div>
+   <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS, and Python tools that make engineering work faster.</p></div>
    <div class="btns">
-    <a class="btn p" href="#work">See my projects</a>
+    <a class="btn p" href="#work">See My Projects</a>
     <a class="btn" href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>LinkedIn</a>
    </div>
    <div class="facts">
     <div><b>1.5 Years</b>of Experience</div>
-    <div><b>EASA</b>CS-23</div>
+    <div><b>EASA</b>CS-25</div>
     <div><b>Work Permit</b>in Germany</div>
    </div>
   </div>
@@ -329,8 +339,8 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 
 <section class="orgs" aria-label="Where I have worked and studied">
  <div class="wrap">
-  <div class="row"><small>Worked at</small><span>Airbus Defence and Space GmbH</span><span>German Aerospace Center (DLR)</span><span>Mubea Aerostructures GmbH</span><span>PT Pertamina Hulu Energi</span></div>
-  <div class="row"><small>Studied at</small><span>Technical University of Munich<em>Aerospace Engineering</em></span><span>University of Indonesia<em>Mechanical Engineering</em></span><span>University of Twente<em>Geo-Information Systems</em></span></div>
+  <div class="row"><small>Worked at</small><figure class="lg airbus"><img src="img/logos/airbus.webp" alt="Airbus Defence and Space GmbH" loading="lazy"></figure><figure class="lg dlr"><img src="img/logos/dlr.webp" alt="German Aerospace Center (DLR)" loading="lazy"></figure><figure class="lg mubea"><img src="img/logos/mubea.webp" alt="Mubea Aerostructures GmbH" loading="lazy"></figure><figure class="lg pertamina"><img src="img/logos/pertamina.webp" alt="PT Pertamina Hulu Energi" loading="lazy"></figure></div>
+  <div class="row"><small>Studied at</small><figure class="lg tum"><img src="img/logos/tum.webp" alt="Technical University of Munich" loading="lazy"><figcaption>Aerospace Engineering</figcaption></figure><figure class="lg ui"><img src="img/logos/ui.webp" alt="University of Indonesia" loading="lazy"><figcaption>Mechanical Engineering</figcaption></figure><figure class="lg twente"><img src="img/logos/twente.webp" alt="University of Twente" loading="lazy"><figcaption>Geo-Information Systems</figcaption></figure></div>
  </div>
 </section>
 
@@ -420,13 +430,13 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <script>
 {
 const P=[
- {t:"aero data",img:"thesis",alt:"Six cockpit engine display redesigns from the validation experiment, each scored by similarity to the tool's redesign",
-  h:"Automatic assessment of cockpit display design",w:"Master's thesis · Airbus Defence and Space · 2025 to 2026",
-  n:"9 of 29",r:"design rules can be checked automatically, where pilots and the tool agreed",
+ {t:"aero data",img:"thesis",alt:"Four cockpit engine displays with the elements the tool detected outlined in green",
+  h:"Automatic Assessment of Cockpit Display Design",w:"Master's Thesis · Airbus Defence and Space · June 2025 to February 2026",
+  n:"9 of 29",r:"design rules derived from human factors laws can be checked automatically, where pilots' perception and the tool parameters agreed",
   b:["Translated CS 25.1302 and 25.1321 guidance, Gestalt laws and Wickens' principles into 29 quantifiable, traceable acceptance criteria, with thresholds from two surveys (60 responses).","Built a Python computer vision pipeline (OpenCV, Tesseract) that detects display elements, scores them and proposes a revised display.","Validated it with 13 pilots and UAV operators."],
-  g:["CS-25","Human factors","Requirements","Python","OpenCV"]},
- {t:"aero",img:"cert",alt:"Four routes to Means of Compliance, ordered by risk",
-  h:"Certification basis for a 650 kg unmanned helicopter",w:"Independent project · Oct 2026",
+  g:["EASA CS-25","Human Factors","Requirements Engineering","Python","OpenCV"]},
+ {t:"aero",img:"cert",alt:"Table of the Means of Compliance codes selected for each requirement",
+  h:"Certification Basis for a 650 kg Unmanned Helicopter",w:"Independent Project · Oct 2026",
   n:"MC0–MC9",r:"Means of Compliance mapped to every applicable requirement",
   b:["Compared SC Light-UAS Medium Risk, High Risk and CS-27 for a SAIL IV unmanned helicopter and justified the deviation from the 600 kg limit.","Mapped crew interface, C2 link and flight requirements to an evidence package for the Design Verification Programme."],
   g:["EASA","SORA","SC Light-UAS","Compliance"]},
@@ -470,7 +480,7 @@ document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id
 
 const J=[
  ["Jan to Jul 2026","Student Researcher","German Aerospace Center (DLR)","Modelled a solar fuel pathway for sustainable aviation fuel in Python and Pyomo, cut solve time from an aborted five-hour run to under five minutes, and ran techno-economic and life cycle assessments across six locations.",7],
- ["Jun 2025 to Feb 2026","Human Factors Intern and Master's Thesis","Airbus Defence and Space","Derived 29 acceptance criteria from CS-25 guidance, built a computer vision tool to check cockpit displays against them, and validated it with 13 pilots and UAV operators.",9],
+ ["June 2025 to February 2026","Human Factors Intern and Master's Thesis","Airbus Defence and Space","Derived 29 acceptance criteria from CS-25 guidance, built a computer vision tool to check cockpit displays against them, and validated it with 13 pilots and UAV operators.",9],
  ["Mar to Apr 2025","Working Student, Configuration Management","Mubea Aerostructures","Automated validation of incoming A320 design data with Python and CATIA V5 macros and supported change processes in an EN 9100-certified, LBA-approved organisation.",2],
  ["Jul to Sep 2022","Engineering Intern","Pertamina Hulu Energi, Indonesia","Trended three years of helicopter engine oil analysis data and presented a revised condition-based maintenance interval to senior stakeholders.",3]
 ];
