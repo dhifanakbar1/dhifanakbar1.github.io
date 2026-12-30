@@ -60,6 +60,8 @@ nav{transition:background .3s,box-shadow .3s,transform .4s}
 @keyframes eq{50%{height:12px}}
 @media(prefers-reduced-motion:reduce){#music.on i b{animation:none;height:9px}}
 .hello.two,#intro .hello.two{flex-direction:column;align-items:flex-start;gap:4px;text-align:left}
+.nw{white-space:nowrap}
+@media(max-width:600px){#intro .name,header.about h1{font-size:10.2vw!important}}
 nav.solid{background:rgba(8,18,48,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.08)}
 nav .wrap{display:flex;align-items:center;gap:22px;height:64px}
 nav .me{font:700 17px Archivo,sans-serif;font-stretch:110%;margin-right:auto;text-decoration:none;white-space:nowrap}
@@ -294,8 +296,8 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
   <svg id="wires" aria-hidden="true"></svg>
   <div id="tags"></div>
   <div class="cap c0">
-   <p class="hello two"><i></i><span>Available Immediately with Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
-   <p class="name">Dhifan Kemal<br>Akbar</p>
+   <p class="hello two"><i></i><span>Available Immediately · Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
+   <p class="name"><span class="nw">Dhifan Kemal</span><br><span class="nw">Akbar</span></p>
    <p class="role deg"><span><b>M.Sc. Aerospace Engineering</b> Technical University of Munich</span><span><b>B.Eng. Mechanical Engineering</b> University of Indonesia</span></p>
   </div>
   <p class="cap c1">From the flight deck…</p>
@@ -308,8 +310,8 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <header id="top" class="about">
  <div class="wrap">
   <div class="intro">
-   <p class="hello two"><i></i><span>Available Immediately with Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
-   <h1><span>Dhifan Kemal</span><span>Akbar</span></h1>
+   <p class="hello two"><i></i><span>Available Immediately · Germany Work Permit</span><span>Based in Stuttgart · Open to Relocation</span></p>
+   <h1><span class="nw">Dhifan Kemal</span><span class="nw">Akbar</span></h1>
    <div class="role">M.Sc. Aerospace Engineering, Technical University of Munich <b>·</b> B.Eng. Mechanical Engineering, University of Indonesia <b>·</b> Certification, Structures, and Human Factors</div>
    <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS and the Python tools that make engineering work faster.</p>
    <div class="btns">
