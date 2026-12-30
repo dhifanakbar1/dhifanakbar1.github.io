@@ -411,7 +411,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
     <li><b>Winner, Safran "Make Your Flight Sustainable Challenge"</b>, Paris 2023.</li>
     <li><b>Most Outstanding Student</b>, University of Indonesia (2022), and Top 4 nationally, Indonesian Ministry of Education.</li>
     <li><b>Top 3, ASEAN-Korea Youth Bridging Program</b>, Seoul (2022).</li>
-    <li><b>Secretary-General, Indonesia Model United Nations</b>: led 30 organisers and a 350-participant international conference.</li>
+    <li id="mun"><b>Secretary-General, Indonesia Model United Nations</b>: led 30 organisers and a 350-participant international conference.</li>
     <li><b>Air Transport Scenario 2035+ with Airbus Operations</b>: three accessibility scenarios for passengers with reduced mobility, presented to senior Airbus stakeholders.</li>
    </ul>
   </div>
@@ -477,7 +477,7 @@ const P=[
   n:"−40%",r:"emissions, and about 70% lower cost, than carbon fibre for seat parts",
   b:["Backed the concept with strength tests, thermal properties and a life cycle assessment.","Presented it to Boeing Indonesia's Country Manager."],
   g:["Cabin","Materials","LCA"]},
- {t:"mech lead",img:"wind",alt:"Autodesk Inventor stress analysis of the small wind turbine design",
+ {t:"mech lead",img:"wind",alt:"Autodesk Inventor von Mises stress analysis of the hybrid wind turbine",
   h:"Hybrid Wind Turbine, from Thesis to Start-Up",w:"Bachelor's Thesis and Incubator Start-Up · University of Indonesia · 2022 to 2023",
   n:"€20,000",r:"raised through 3 grants and 3 industry partners",
   b:["Mapped wind suitability across Indonesia, then designed the turbine with CFD in ANSYS and structural analysis in Autodesk Inventor.","Built a prototype with a 2.5 m/s start-up wind speed and won 13 awards at 3 international exhibitions."],
@@ -515,13 +515,15 @@ const G=[
  ["Analysis and Research",[
   ["redesign","Automatic Cockpit Display Redesign","The thesis tool's redesign step, raising a display's rule compliance to 87.2%."],
   ["windmap","Wind Turbine Siting Maps for Indonesia","Bachelor's thesis: multi-criteria suitability maps for horizontal and vertical axis turbines."],
-  ["cfd","Turbine CFD and Solar Siting","Pressure and velocity around the proposed turbine in ANSYS, next to a solar suitability map."],
+  ["cfd","Turbine CFD","Velocity contour around the proposed turbine in ANSYS Fluent."],
   ["soap","Engine Oil Analysis at Pertamina","Three years of spectrometric oil analysis trends used to propose a condition-based maintenance interval."],
   ["gis1","Urban GIS Mapping, University of Twente","Walkability and land cover maps built in QGIS and ArcGIS."],
   ["gis2","Satellite Image Classification","Random forest land cover classification of Mumbai from satellite imagery."]]],
  ["Beyond the Desk",[
-  ["aviation","Entrepreneurship, Flight Simulator, and Airport Visit","TUM: a business idea taken to prototype, simulator take-off and landing, and airport operations."],
-  ["mun","Indonesia Model United Nations","As Secretary-General, ran a 350-participant international conference."]]]
+  ["ent","Entrepreneurship: From Idea to Pitch","TUM practical module: a business idea taken to prototype and pitched."],
+  ["sim","Diamond Flight Simulator at TUM","Simple take-off, loiter and landing, with added warnings to study human factors and operations."],
+  ["a380","A380 Cockpit Visit, Munich Airport","Learning airport operations and aircraft maintenance on site."],
+  ["ats","Air Transport Scenario 2035+","Presenting accessibility scenarios to senior stakeholders in the TUM practical module with Airbus Operations."]]]
 ];
 document.getElementById('gal').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="gg">${g[1].map(i=>`<button class="gi" type="button" id="g-${i[0]}" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
 const lb=document.getElementById('lb'),lbi=document.getElementById('lb-img'),lbc=document.getElementById('lb-cap');

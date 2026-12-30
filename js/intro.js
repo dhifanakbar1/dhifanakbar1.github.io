@@ -187,7 +187,8 @@
     const cm = new T.LineBasicMaterial({ color: 0x59616a, transparent: true }); realMats.push(cm);
     real.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(cab), cm));
     const winTex = canvasTex(256, 128, (x, w, h) => { x.fillStyle = '#e8eaec'; x.fillRect(0, 0, w, h); x.fillStyle = '#6d8290'; for (let r = 0; r < 3; r++) x.fillRect(0, 14 + r * 40, w, 18); x.fillStyle = '#e8eaec'; for (let c = 0; c < w; c += 32) x.fillRect(c, 0, 3, h); });
-    [-44, 44].forEach(x => { const a = part(new T.BoxGeometry(20, 9, 26), '#ffffff', { map: winTex, rough: .7, side: T.FrontSide }); a.position.set(x, GROUND_Y + 4.5, HZ - 13); hangar.add(a); });
+    // side annexes only in the realistic view; in the drawing their place goes to the UI tower and the Air Transport office
+    { const am = new T.MeshStandardMaterial({ color: 0xffffff, map: winTex, roughness: .7 }); [-44, 44].forEach(x => { const a = realMesh(new T.BoxGeometry(20, 9, 26), am, true); a.position.set(x, GROUND_Y + 4.5, HZ - 13); real.add(a); }); }
   }
   // mountains far behind the runway (the Alps on a clear day)
   { const g = new T.PlaneGeometry(1600, 140, 160, 14), pos = g.attributes.position, col = [];
@@ -662,14 +663,14 @@
     { id: 'uas', w: [38, Y + 1.7, 13], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.6, 0.6] },
     { id: 'h2', w: [17, Y + 4.2, 17], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [-0.3, 0.9] },
     { id: 'airport', w: [76, Y + 8, -30], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [-0.3, -0.9] },
-    { id: 'ats', w: [44, Y + 11, -44], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.4, 0.8] },
+    { id: 'ats', w: [44, Y + 11, -44], ph: 'a', href: '#g-ats', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.4, 0.8] },
     { id: 'ui', w: [UI.x, Y + 30, UI.z], ph: 'a', href: '#education', b: 'University of Indonesia', sh: 'UI', s: 'B.Eng. Mechanical Engineering · Most Outstanding Student #1', o: [0.4, -0.6] },
     { id: 'hyper', w: [-45, Y + 2.4, -23.5], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'UI Hyperloop Team', s: 'Co-Team Lead', o: [-0.5, 0.7] },
     { id: 'wind', w: [-70, Y + 10, -36], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: 'Founder · Dual-Mode Wind and Solar Generator', o: [-0.4, -0.8] },
     { id: 'tum', w: [-55, Y + 18.6, 0], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
     { id: 'tufast', w: [-31, Y + 3, 4.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
     { id: 'twente', w: [-44, Y + 17, 24], ph: 'a', href: '#g-gis1', b: 'University of Twente', sh: 'Twente', s: 'Exchange Semester · Geo-Information Systems', o: [-0.6, 0.6] },
-    { id: 'mun', w: [57, Y + 11.4, 8], ph: 'a', href: '#g-mun', b: 'Indonesia Model United Nations', sh: 'Model UN', s: 'Secretary-General', o: [0.5, 0.7] },
+    { id: 'mun', w: [57, Y + 11.4, 8], ph: 'a', href: '#mun', b: 'Indonesia Model United Nations', sh: 'Model UN', s: 'Secretary-General', o: [0.5, 0.7] },
     { id: 'hobby', w: [0, Y + 8, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, 0.2] }
   ];
   // keep only links that exist on the page; fall back to the projects section
