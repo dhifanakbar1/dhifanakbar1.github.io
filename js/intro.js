@@ -600,7 +600,24 @@
   board.position.set(0, GROUND_Y + 24.5, HZ - 2);
   board.rotation.x = -0.42;
   board.renderOrder = 5;
-  scene.add(board);
+  board.visible = false; scene.add(board);   // kept only as the anchor: the board itself is crisp HTML, projected onto this plane
+  // the board is real HTML text laid onto the 3D plane with a perspective transform, so it stays sharp at any resolution
+  const fids = document.createElement('div'); fids.id = 'fids'; fids.setAttribute('aria-label', 'Information board');
+  { const rows = [['BASED IN', 'STUTTGART, GERMANY', 'ON SCHEDULE'], ['RELOCATION', 'GERMANY, UK, AND EUROPE', 'BOARDING'], ['RIGHT TO WORK', 'GERMANY, UK, AND INDONESIA', 'CHECKED IN']], n = [13, 26, 12];
+    const cells = (t, k) => '<span class="cl">' + Array.from({ length: k }, (_, i) => `<i>${(t[i] || ' ').replace(' ', '&nbsp;')}</i>`).join('') + '</span>';
+    fids.innerHTML = `<div class="hd"><span class="pic"><svg viewBox="0 0 24 24"><path d="M3 17.5h18v1.6H3zM4.2 14.6l1-.6 2.3 1 3.2-1.9-4.6-4.3 1.5-.9 6.6 3 3.8-2.2c.9-.5 2-.3 2.4.4.4.7 0 1.6-.9 2.1L7.8 17.1z"/></svg></span><span><b>Information</b><em>STR · Stuttgart Airport</em></span></div>`
+      + `<div class="ch"><span>Category <em>Kategorie</em></span><span>Detail <em>Angabe</em></span><span>Remarks <em>Bemerkung</em></span></div>`
+      + rows.map(r => `<div class="rw">${r.map((t, j) => cells(t, n[j])).join('')}</div>`).join(''); }
+  cv.after(fids);
+  const FW = 1600, FH = 600, corners = [V(-30, 11.25, 0), V(30, 11.25, 0), V(30, -11.25, 0), V(-30, -11.25, 0)];
+  function placeBoard(op) {
+    fids.style.opacity = op; fids.style.visibility = op < 0.01 ? 'hidden' : 'visible'; if (op < 0.01) return;
+    board.updateMatrixWorld(); const q = corners.map(c => { const v = c.clone().applyMatrix4(board.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; });
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
+    const g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
+    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
+    fids.style.transform = `matrix3d(${a / FW},${d / FW},0,${g / FW},${b / FH},${e / FH},0,${h / FH},0,0,1,0,${x0},${y0},0,1)`;
+  }
 
   /* ---------- labels ---------- */
   const TAGS = [
@@ -698,7 +715,6 @@
     const n = draws.length;
     draws.forEach((d, i) => { const st = i / n * 0.6, k = seg(S.air, st, st + 0.4); d.l.visible = k > 0; d.g.setDrawRange(0, Math.floor(d.n * k / 2) * 2); d.occ.forEach(o => { o.visible = k > 0; }); d.l.material.color.copy(d.id && d.id === hlA ? ORANGE : d.base); });
     boardMat.opacity = ease(S.boards);
-    board.visible = S.boards > 0.001;
     photo.style.opacity = S.photo; photo.style.visibility = S.photo < 0.01 ? 'hidden' : 'visible';
     photo.firstElementChild.style.transform = `scale(${S.zoom})`;
     intro.style.setProperty('--b0', 1 - seg(S.zoom, 1, 1.5));
@@ -710,6 +726,7 @@
   let shadowsDone = false;
   let lastR = 0, ema = 16, scaleR = 1;
   function render() {
+    placeBoard(ease(S.boards));
     const now = performance.now(), dt = now - lastR; lastR = now;
     if (dt < 100) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
     if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
