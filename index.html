@@ -356,6 +356,15 @@ details.spec summary:hover .sc{color:var(--acc)}
 #zoomer{position:absolute;inset:0;transition:transform .75s cubic-bezier(.65,0,.25,1),filter .75s}
 #zoomer.fly{filter:blur(1.5px)}
 #intro .hint{position:absolute;z-index:6;left:50%;width:max-content;max-width:90vw;bottom:22px;transform:translateX(-50%);margin:0;padding:9px 18px;border-radius:999px;background:rgba(6,16,44,.82);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 14px Inter,sans-serif;opacity:0;pointer-events:none;transition:opacity .3s;white-space:nowrap}
+button.btn{font:inherit;font-weight:600;cursor:pointer;background:transparent}
+dialog#cvd{border:0;border-radius:16px;padding:30px 30px 22px;width:min(560px,92vw);background:#0d1f4f;color:#fff;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+dialog#cvd::backdrop{background:rgba(4,10,28,.8)}
+#cvd h3{margin:0 40px 6px 0;font:700 24px Archivo,sans-serif}
+#cvd p{margin:0 0 16px;color:#9fb3e0;font-size:15px}
+#cvd .x{position:absolute;top:14px;right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:none;color:#fff;font-size:22px;cursor:pointer}
+.cvl a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:14px 4px;border-top:1px solid rgba(255,255,255,.14);color:#fff;text-decoration:none;font-weight:600;font-size:16px;transition:color .2s,padding .25s}
+.cvl a span{color:var(--acc);font-size:13px;white-space:nowrap}
+.cvl a:hover,.cvl a:focus-visible{color:var(--acc);padding-left:8px}
 </style>
 </head>
 <body>
@@ -363,7 +372,7 @@ details.spec summary:hover .sc{color:var(--acc)}
 <nav id="nav" aria-label="Main">
  <div class="wrap">
   <a class="me" href="#top">Dhifan Kemal Akbar</a>
-  <div class="links"><a href="#work">Projects</a><a href="#more">CAD and More</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a></div>
+  <div class="links"><a href="#work">Projects</a><a href="#more">CAD and More</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#cv" data-cv>CV</a></div>
   <a class="cta" href="#contact">Contact</a>
  </div>
 </nav>
@@ -398,6 +407,7 @@ details.spec summary:hover .sc{color:var(--acc)}
    <p class="sum">I turn regulations and vague requirements into things that can be measured, built and verified, with CATIA V5, ANSYS, and Python tools that make engineering work faster.</p></div>
    <div class="btns">
     <a class="btn p" href="#work">See My Projects</a>
+    <button class="btn" type="button" data-cv><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M5 21h14"/></svg>Download CV</button>
     <a class="btn" href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.6 4.77 6V21h-4v-5.1c0-1.22-.02-2.78-1.7-2.78-1.7 0-1.96 1.33-1.96 2.7V21h-4z"/></svg>LinkedIn</a>
    </div>
    <div class="facts">
@@ -506,12 +516,14 @@ details.spec summary:hover .sc{color:var(--acc)}
   <div class="c">
    <a href="mailto:dhifan.akbar16@gmail.com">dhifan.akbar16@gmail.com <span>Email</span></a>
    <a href="https://www.linkedin.com/in/dhifanakbar/" target="_blank" rel="noopener">linkedin.com/in/dhifanakbar <span>LinkedIn</span></a>
+   <a href="#cv" data-cv>Download My CV <span>Choose a Role</span></a>
   </div>
  </div>
  <div class="wrap"><small>© 2026 Dhifan Kemal Akbar · Stuttgart, Germany · Music: The Sound of Indonesia, "Tanah Airku" by Addie MS</small></div>
 </footer>
 
 <dialog id="pd" aria-label="Project details"><div class="pd-bar"><button id="pd-p" type="button" aria-label="Previous project">←</button><button id="pd-n" type="button" aria-label="Next project">→</button><button id="pd-x" type="button" aria-label="Close">×</button></div><div class="pd-in"></div></dialog>
+<dialog id="cvd" aria-labelledby="cvd-h"><button class="x" type="button" aria-label="Close">×</button><h3 id="cvd-h">Which Role Are You Hiring For?</h3><p>Pick the closest one and you get the CV written for it.</p><div class="cvl"><a href="cv/CV_Dhifan_Kemal_Akbar_Airworthiness.pdf" download>Airworthiness and Certification<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Aircraft_Design.pdf" download>Aircraft Design, Cabin and Structures<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Human_Factors.pdf" download>Human Factors and Systems Engineering<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Mechanical.pdf" download>Mechanical Design, Manufacturing and Maintenance<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Configuration.pdf" download>Configuration Management and PLM<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Energy_Research.pdf" download>Energy Systems and Research<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Python_Data.pdf" download>Python and Engineering Data<span>PDF ↓</span></a><a href="cv/CV_Dhifan_Kemal_Akbar_Consulting_PM.pdf" download>Consulting and Project Management<span>PDF ↓</span></a></div></dialog>
 <dialog id="lb" aria-label="Enlarged picture"><div class="in"><button id="lb-x" aria-label="Close">×</button><img id="lb-img" alt=""><p id="lb-cap"></p></div></dialog>
 
 <script>
@@ -643,6 +655,7 @@ bs.forEach(b=>b.addEventListener('click',()=>{
 
 const deep=(hh,scroll=true)=>{const h=(typeof hh==='string'?hh:location.hash).slice(1);if(h.startsWith('p-')){const k=P.findIndex(p=>'p-'+p.img===h);if(k>=0){if(scroll)document.getElementById('work').scrollIntoView();openP(k);}}else if(h.startsWith('g-')){const b=document.getElementById(h);if(b){gtab(b.closest('.gg').dataset.g);if(scroll)document.getElementById('more').scrollIntoView();b.click();}}};
 window.openDeep=h=>deep(h,false);
+{const cvd=document.getElementById('cvd');document.querySelectorAll('[data-cv]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();cvd.showModal();}));cvd.querySelector('.x').onclick=()=>cvd.close();cvd.addEventListener('click',e=>{if(e.target===cvd)cvd.close();});cvd.querySelectorAll('.cvl a').forEach(a=>a.addEventListener('click',()=>{window.goatcounter&&goatcounter.count&&goatcounter.count({path:'cv-'+a.textContent.replace(/PDF.*/,'').trim(),event:true});setTimeout(()=>cvd.close(),300);}));if(location.hash==='#cv')addEventListener('load',()=>cvd.showModal());}
 addEventListener('hashchange',()=>deep());if(/^#[pg]-/.test(location.hash))addEventListener('load',()=>setTimeout(deep,300));
 if(!location.hash){scrollTo(0,0);addEventListener('load',()=>scrollTo(0,0));}
 
