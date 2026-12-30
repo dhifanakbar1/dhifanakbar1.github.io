@@ -644,6 +644,7 @@ bs.forEach(b=>b.addEventListener('click',()=>{
 const deep=(hh,scroll=true)=>{const h=(typeof hh==='string'?hh:location.hash).slice(1);if(h.startsWith('p-')){const k=P.findIndex(p=>'p-'+p.img===h);if(k>=0){if(scroll)document.getElementById('work').scrollIntoView();openP(k);}}else if(h.startsWith('g-')){const b=document.getElementById(h);if(b){gtab(b.closest('.gg').dataset.g);if(scroll)document.getElementById('more').scrollIntoView();b.click();}}};
 window.openDeep=h=>deep(h,false);
 addEventListener('hashchange',()=>deep());if(/^#[pg]-/.test(location.hash))addEventListener('load',()=>setTimeout(deep,300));
+if(!location.hash){scrollTo(0,0);addEventListener('load',()=>scrollTo(0,0));}
 
 {const r=document.querySelector('.route');if(r){const on=document.getElementById('rtOn'),pl=document.getElementById('rplane'),L=on.getTotalLength();on.style.strokeDasharray=L;on.style.strokeDashoffset=L;pl.setAttribute('transform',`translate(1060 300)`);
 const run=()=>{r.classList.add('go');const t0=performance.now(),D=3000;const f=n=>{const k=Math.min(1,(n-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,d=e*L;on.style.strokeDashoffset=L-d;const a=on.getPointAtLength(d),b=on.getPointAtLength(Math.min(L,d+1));pl.setAttribute('transform',`translate(${a.x} ${a.y}) rotate(${Math.atan2(b.y-a.y,b.x-a.x)*57.3})`);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
