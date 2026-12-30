@@ -51,10 +51,10 @@ img{max-width:100%;display:block}
 :focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:4px}
 
 nav{position:fixed;inset:0 0 auto;z-index:10;color:#fff;padding-inline:max(5vw,16px);transition:background .3s,box-shadow .3s}
-nav.away{transform:translateY(-110%)}
+nav.away{transform:translateY(-110%);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 nav{transition:background .3s,box-shadow .3s,transform .4s}
 #intro .c0 .role.deg{display:flex;flex-wrap:wrap;gap:6px 28px;font-size:clamp(15px,1.5vw,18px);font-weight:500}#intro .c0 .role.deg b{display:block;font-weight:700;color:#fff}
-#music{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(140,173,255,.45);background:rgba(8,18,48,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
+#music{position:fixed;right:16px;bottom:16px;z-index:20;display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(140,173,255,.45);background:rgba(8,18,48,.8);color:#fff;font:600 13px Inter,sans-serif;cursor:pointer}
 #music i{display:flex;gap:2px;align-items:flex-end;height:12px}#music i b{width:3px;height:4px;background:currentColor;border-radius:1px}
 #music.on i b{animation:eq 1.2s ease-in-out infinite}#music.on i b:nth-child(2){animation-delay:.3s}#music.on i b:nth-child(3){animation-delay:.6s}
 @keyframes eq{50%{height:12px}}

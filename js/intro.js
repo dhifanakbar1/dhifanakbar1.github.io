@@ -23,11 +23,14 @@
   /* ---------- renderer and scene ---------- */
   const small = innerWidth < 760;
   const R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
-  R.setPixelRatio(Math.min(devicePixelRatio, small ? 1.5 : 1.75));
+  // keep the pixel count modest: large, high-DPI screens were the main cause of scroll lag
+  const pr = () => Math.min(devicePixelRatio || 1, small ? 1.5 : 1.25, Math.sqrt(2.3e6 / Math.max(1, innerWidth * innerHeight)));
+  R.setPixelRatio(pr());
   R.outputEncoding = T.sRGBEncoding;
   R.toneMapping = T.ACESFilmicToneMapping;
   R.shadowMap.enabled = true;
   R.shadowMap.type = T.PCFSoftShadowMap;
+  R.shadowMap.autoUpdate = false;   // the scene is static, so shadows are rendered once, not every frame
   const MAXANI = R.capabilities.getMaxAnisotropy();
 
   const scene = new T.Scene();
@@ -282,7 +285,8 @@
       [-5.35, -3.3, -0.45, 2.15, 3.75].forEach(z => sq(z, sd * 1.72, 0.1, sd * 0.15));  // main deck doors
       [-3.75, 0.15, 3.05].forEach(z => sq(z, sd * 1.06, 0.09, sd * 0.13));           // upper deck doors
     }
-    for (let k = 0; k < 4; k++) p.push(on(-6.1, -0.45 + k * 0.22, 1.003), on(-6.1, -0.45 + (k + 1) * 0.22, 1.003)); // cockpit windscreen line
+    // cockpit windows: two windscreen panels plus two side windows each side, just above the nose
+    for (const sd of [1, -1]) { sq(-6.42, sd * 0.2, 0.07, sd * 0.17); sq(-6.27, sd * 0.56, 0.08, sd * 0.16); sq(-6.1, sd * 0.86, 0.07, sd * 0.12); sq(-5.95, sd * 1.08, 0.05, sd * 0.09); }
     lines(p, 0.75, ac); }
 
   function planform(pts, th, bev) {
@@ -337,10 +341,13 @@
       lines(p, 0.8, g); }
   });
   const stabGeo = planform([[0, 0], [3.3, -1.9], [3.3, -2.6], [0, -2.5]], 0.07, 0.03);
-  [1, -1].forEach(sd => { const s = part(sd > 0 ? stabGeo : mirror(stabGeo), '#eef0f2', { grp: 'tail' }); s.position.set(sd * 0.2, 0.15, 4.25); s.rotation.z = sd * 0.06; ac.add(s); });
+  [1, -1].forEach(sd => { const s = part(sd > 0 ? stabGeo : mirror(stabGeo), '#eef0f2', { grp: 'tail' }); s.position.set(sd * 0.2, 0.15, 4.25); s.rotation.z = sd * 0.06; ac.add(s);
+    // elevators along the trailing edge, split in two
+    lines([V(sd * 0.25, 0.09, 1.78), V(sd * 3.25, 0.09, 2.12), V(sd * 1.7, 0.09, 1.95), V(sd * 1.7, 0.09, 2.55), V(sd * 0.25, 0.09, 1.78), V(sd * 0.25, 0.09, 2.5)], 0.8, s); });
   const fin = part(sideShape([[0, 0], [3.2, 0], [1.45, 3.5], [0.35, 3.5]], 0.12, 0.03), '#0b1f52', { rough: .3, metal: .2, grp: 'tail' });
   fin.position.set(-0.06, 0.62, 6.65); ac.add(fin);
-  lines([V(0.07, 0.4, -0.5), V(0.07, 3.2, -1.6), V(0.07, 0.4, -2.4), V(0.07, 3.2, -2.1), V(0.07, 1.2, -0.7), V(0.07, 1.2, -2.8), V(0.07, 2.2, -1.1), V(0.07, 2.2, -2.5)], 0.6, fin);
+  // rudder: hinge line about 30% chord from the trailing edge, split into upper and lower rudder
+  { const p = []; for (const x of [0.15, -0.03]) { p.push(V(x, 0.1, -0.95), V(x, 3.45, -0.68), V(x, 1.75, -0.18), V(x, 1.75, -0.82), V(x, 0.1, -0.95), V(x, 0.1, -0.02)); } lines(p, 0.8, fin); }
   const wheel = new T.CylinderGeometry(0.19, 0.19, 0.16, 16); wheel.rotateZ(Math.PI / 2);
   const addGear = (x, z, n) => {
     const leg = part(new T.CylinderGeometry(0.05, 0.05, 0.75, 8), '#b8bec5', { metal: .6 }); leg.position.set(x, -1.2, z); ac.add(leg);
@@ -355,29 +362,44 @@
       const c = new T.Mesh(o.geometry, occMat); c.visible = false; o.add(c); occluders.push(c); if (o.userData.grp) pickables.push(o); }); }
 
   /* ---------- technical drawing of the airport and the project drawings ---------- */
+  // Every drawing has invisible solids that write depth only, so lines hidden behind a building are not drawn,
+  // and the solids double as hover targets (id links a drawing to its label).
   const airport = new T.Group(); scene.add(airport);
-  const draws = [];
-  function drawing(pts, color = 0xd6e4ff, op = 0.9) {
+  const draws = [], solids = [];
+  const occAir = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, side: T.DoubleSide });
+  function drawing(pts, color = 0xd6e4ff, op = 0.9, id = null) {
     const g = new T.BufferGeometry().setFromPoints(pts);
     const l = new T.LineSegments(g, new T.LineBasicMaterial({ color, transparent: true, opacity: op, depthWrite: false }));
-    l.visible = false; airport.add(l); draws.push({ g, n: pts.length, l });
-    return l;
+    l.visible = false; airport.add(l);
+    const d = { g, n: pts.length, l, id, occ: [], base: new T.Color(color) }; draws.push(d); return d;
   }
+  function solid(d, geo, x, y, z, ry = 0) { const m = new T.Mesh(geo, occAir); m.position.set(x, y, z); m.rotation.y = ry; m.visible = false; m.userData.id = d.id; airport.add(m); d.occ.push(m); if (d.id) solids.push(m); return m; }
+  const sBox = (d, x, z, w, dd, h, y0 = Y) => solid(d, new T.BoxGeometry(w, h, dd), x, y0 + h / 2, z);
+  const sSq = (d, x, z, s0, s1, h, y0) => solid(d, new T.CylinderGeometry(s1 / Math.SQRT2, s0 / Math.SQRT2, h, 4, 1), x, y0 + h / 2, z, Math.PI / 4);
   const Y = GROUND_Y + 0.02;
   const rect = (x0, z0, x1, z1, y = Y) => [V(x0, y, z0), V(x1, y, z0), V(x1, y, z0), V(x1, y, z1), V(x1, y, z1), V(x0, y, z1), V(x0, y, z1), V(x0, y, z0)];
   const box = (x, z, w, d, h, y0 = Y) => { const a = rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y0), b = rect(x - w / 2, z - d / 2, x + w / 2, z + d / 2, y0 + h); const v = []; [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([i, j]) => v.push(V(x + i * w / 2, y0, z + j * d / 2), V(x + i * w / 2, y0 + h, z + j * d / 2))); return a.concat(b, v); };
+  const sq = (x, z, s, y) => rect(x - s / 2, z - s / 2, x + s / 2, z + s / 2, y);
   const ring = (c, r, axis, n = 32) => { const p = []; for (let k = 0; k < n; k++) { const a = k / n * 6.283, b = (k + 1) / n * 6.283; const f = t => axis === 'y' ? V(c.x + Math.cos(t) * r[0], c.y, c.z + Math.sin(t) * r[1]) : axis === 'x' ? V(c.x, c.y + Math.sin(t) * r[1], c.z + Math.cos(t) * r[0]) : V(c.x + Math.cos(t) * r[0], c.y + Math.sin(t) * r[1], c.z); p.push(f(a), f(b)); } return p; };
   const circle = (x, z, r, y = Y, n = 40) => ring(V(x, y, z), [r, r], 'y', n);
   const ellipsoid = (c, rx, ry, rz) => ring(c, [rx, rz], 'y').concat(ring(c, [rz, ry], 'x'), ring(c, [rx, ry], 'z'));
+  // garage with an open front facing the camera; solids only for back, sides and roof so what is inside stays visible
+  function garage(d, x, z, w, dd, h) {
+    const p = box(x, z, w, dd, h), hw = w / 2, hd = dd / 2;
+    for (let k = 1; k < 4; k++) p.push(V(x - hw + w * k / 4, Y + h, z - hd), V(x - hw + w * k / 4, Y + h, z + hd));
+    sBox(d, x, z - hd, w, 0.2, h); sBox(d, x - hw, z, 0.2, dd, h); sBox(d, x + hw, z, 0.2, dd, h); sBox(d, x, z, w, dd, 0.2, Y + h - 0.2);
+    return p;
+  }
 
   // runway, taxiway and apron
   { const p = rect(-220, -121, 220, -99); for (let x = -210; x < 210; x += 14) p.push(V(x, Y, -110), V(x + 7, Y, -110)); for (const s of [-1, 1]) for (let z = -119; z <= -101; z += 1.6) p.push(V(s * 216, Y, z), V(s * 206, Y, z)); drawing(p, 0xffffff, .95); }
   drawing([V(-200, Y, -86), V(200, Y, -86), V(-200, Y, -74), V(200, Y, -74), V(-60, Y, -74), V(-60, Y, -40), V(60, Y, -74), V(60, Y, -40), V(-140, Y, -86), V(-140, Y, -99), V(140, Y, -86), V(140, Y, -99)], 0xffd166, .8);
   { const p = rect(-90, -74, 90, 66); for (const x of [-12, 12]) p.push(V(x, Y, -13), V(x, Y, 17)); p.push(V(0, Y, -10), V(0, Y, 26)); drawing(p, 0xffd166, .55); }
-  drawing([V(-22, Y + 19, HZ - 6), V(-22, Y + 14.2, HZ - 1.5), V(22, Y + 19, HZ - 6), V(22, Y + 14.2, HZ - 1.5)], 0xffd23f, .8);
-  // the hangar (the information board stands on its roof)
-  drawing(box(0, -49, 64, 34, 19).concat(box(-43, -45, 20, 26, 9), box(43, -45, 20, 26, 9), [V(-24, Y, -31.9), V(-24, Y + 15, -31.9), V(24, Y, -31.9), V(24, Y + 15, -31.9), V(-24, Y + 15, -31.9), V(24, Y + 15, -31.9)]), 0xd6e4ff, .75);
+  // hangar (the information board stands on its roof) and the annex on its right
+  { const d = drawing(box(0, -50.3, 66, 36, 21).concat(box(44, -45, 20, 26, 9), [V(-11, Y, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y, -31.9), V(11, Y + 15.5, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y + 15.5, -31.9), V(-22, Y + 21, HZ - 6), V(-22, Y + 15, HZ - 1.5), V(22, Y + 21, HZ - 6), V(22, Y + 15, HZ - 1.5)]), 0xd6e4ff, .75);
+    sBox(d, 0, -50.3, 66, 36, 21); sBox(d, 44, -45, 20, 26, 9); }
 
+  // helicopters
   function helicopter(o, s, rot = 0) {
     const p = [], add = a => a.forEach(v => p.push(v));
     add(ellipsoid(V(0, 1.1, 0), 0.9, 0.85, 1.7));
@@ -392,109 +414,156 @@
     const m = new T.Matrix4().makeRotationY(rot);
     return p.map(v => v.clone().applyMatrix4(m).multiplyScalar(s).add(o));
   }
-  // helicopter on a helipad, right of the plane (PT Pertamina Hulu Energi)
+  function heliSolids(d, o, s, rot) {
+    const c = solid(d, new T.SphereGeometry(1, 16, 10), o.x, o.y + 1.1 * s, o.z, rot); c.scale.set(0.88 * s, 0.83 * s, 1.66 * s);
+    const g = new T.CylinderGeometry(0.12, 0.28, 3.8, 8); g.rotateX(Math.PI / 2); g.translate(0, 1.25, 3.3);
+    const b = solid(d, g, o.x, o.y, o.z, rot); b.scale.setScalar(s);
+  }
   const HELI = V(26, Y, 2);
-  drawing(circle(HELI.x, HELI.z, 7.5).concat(circle(HELI.x, HELI.z, 6.6), [V(HELI.x - 1.5, Y, HELI.z - 2.2), V(HELI.x - 1.5, Y, HELI.z + 2.2), V(HELI.x + 1.5, Y, HELI.z - 2.2), V(HELI.x + 1.5, Y, HELI.z + 2.2), V(HELI.x - 1.5, Y, HELI.z), V(HELI.x + 1.5, Y, HELI.z)]), 0xffffff, .8);
-  drawing(helicopter(HELI, 1.25, -0.6), 0xd6e4ff, .95);
-  // terminal pier after Munich T2 satellite: long flat roof with solar panels, glass facade, jet bridges with gate boxes, plus the tower
-  { const x0 = 50, x1 = 62, z0 = -52, z1 = -2, h = 8, p = box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h);
+  { const d = drawing(circle(HELI.x, HELI.z, 7.5).concat(circle(HELI.x, HELI.z, 6.6), [V(HELI.x - 1.5, Y, HELI.z - 2.2), V(HELI.x - 1.5, Y, HELI.z + 2.2), V(HELI.x + 1.5, Y, HELI.z - 2.2), V(HELI.x + 1.5, Y, HELI.z + 2.2), V(HELI.x - 1.5, Y, HELI.z), V(HELI.x + 1.5, Y, HELI.z)]), 0xffffff, .8, 'heli');
+    const d2 = drawing(helicopter(HELI, 1.25, -0.6), 0xd6e4ff, .95, 'heli'); heliSolids(d2, HELI, 1.25, -0.6);
+    solid(d, new T.CylinderGeometry(7.5, 7.5, 0.05, 24), HELI.x, Y, HELI.z); }
+  // small unmanned helicopter (certification project), next to the big one
+  { const o = V(38, Y, 13), d = drawing(helicopter(o, 0.7, 0.8), 0x9ec0ff, .95, 'uas'); heliSolids(d, o, 0.7, 0.8); d.occ[0].scale.multiplyScalar(1.6); }
+  // hydrogen tank trailer (DLR): rounded tank on a chassis with three axles
+  { const c = V(17, Y + 2.6, 17), L2 = 4.6, r = 1.5, p = [];
+    for (let x = -L2; x <= L2 + 0.01; x += L2 / 3) p.push(...ring(V(c.x + x, c.y, c.z), [r, r], 'x', 28));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; p.push(V(c.x - L2, c.y + Math.sin(a) * r, c.z + Math.cos(a) * r), V(c.x + L2, c.y + Math.sin(a) * r, c.z + Math.cos(a) * r)); }
+    for (const sd of [-1, 1]) { for (let k = 0; k < 8; k++) { const a0 = k / 8 * Math.PI / 2, a1 = (k + 1) / 8 * Math.PI / 2; for (const ph of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) { const f = a => V(c.x + sd * (L2 + Math.sin(a) * r * 0.6), c.y + Math.cos(a) * r * Math.sin(ph), c.z + Math.cos(a) * r * Math.cos(ph)); p.push(f(a0), f(a1)); } } }
+    p.push(...box(c.x, c.z, L2 * 2 + 1, 1.6, 0.35, Y + 0.9));                                  // chassis
+    [1.2, 2.4, 3.6].forEach(x => { for (const sd of [-1, 1]) p.push(...ring(V(c.x + x, Y + 0.55, c.z + sd * 1.1), [0.55, 0.55], 'z', 16)); });
+    p.push(V(c.x - L2 - 0.5, Y + 0.9, c.z), V(c.x - L2 - 0.5, Y, c.z), V(c.x - L2 + 1, c.y + r + 0.4, c.z - 0.8), V(c.x + L2 - 1, c.y + r + 0.4, c.z - 0.8)); // landing leg, rail
+    const d = drawing(p, 0x9ef0c4, .95, 'h2');
+    const tg = new T.CylinderGeometry(r, r, L2 * 2, 16); tg.rotateZ(Math.PI / 2); solid(d, tg, c.x, c.y, c.z);
+    for (const sd of [-1, 1]) { const e = solid(d, new T.SphereGeometry(r, 12, 8), c.x + sd * L2, c.y, c.z); e.scale.x = 0.6; }
+    sBox(d, c.x, c.z, L2 * 2 + 1, 1.6, 0.35, Y + 0.9); }
+  // Munich-style terminal pier with jet bridges and gate boxes, plus the tower, set apart from the hangar
+  { const x0 = 70, x1 = 82, z0 = -56, z1 = -6, h = 8, p = box((x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h);
     for (let z = z0; z <= z1; z += 2.5) p.push(V(x0, Y, z), V(x0, Y + h, z));
     for (let z = z0 + 2; z < z1 - 2; z += 4) p.push(...rect(x0 + 1.5, z, x1 - 1.5, z + 3, Y + h + 0.05));
     p.push(V(x0, Y + 3, z0), V(x0, Y + 3, z1), V(x0, Y + 5.5, z0), V(x0, Y + 5.5, z1));
-    [-46, -34, -22, -10].forEach(z => {
-      p.push(...box(x0 - 3, z, 4, 4, 5));                        // gate box
-      p.push(V(x0 - 5, Y + 3.6, z - 0.8), V(x0 - 16, Y + 3.6, z - 0.8), V(x0 - 5, Y + 3.6, z + 0.8), V(x0 - 16, Y + 3.6, z + 0.8), V(x0 - 5, Y + 5, z - 0.8), V(x0 - 16, Y + 5, z - 0.8), V(x0 - 5, Y + 5, z + 0.8), V(x0 - 16, Y + 5, z + 0.8));
-      p.push(V(x0 - 16, Y + 3.6, z), V(x0 - 16, Y, z), V(x0 - 16.5, Y, z - 0.8), V(x0 - 15.5, Y, z + 0.8));
+    const d = drawing(p, 0xd6e4ff, .95, 'airport'); sBox(d, (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0, h);
+    const q = [];
+    [-48, -36, -24, -12].forEach(z => {
+      q.push(...box(x0 - 3, z, 4, 4, 5)); sBox(d, x0 - 3, z, 4, 4, 5);
+      q.push(V(x0 - 5, Y + 3.6, z - 0.8), V(x0 - 13, Y + 3.6, z - 0.8), V(x0 - 5, Y + 3.6, z + 0.8), V(x0 - 13, Y + 3.6, z + 0.8), V(x0 - 5, Y + 5, z - 0.8), V(x0 - 13, Y + 5, z - 0.8), V(x0 - 5, Y + 5, z + 0.8), V(x0 - 13, Y + 5, z + 0.8), V(x0 - 13, Y + 3.6, z - 0.8), V(x0 - 13, Y + 5, z - 0.8), V(x0 - 13, Y + 3.6, z + 0.8), V(x0 - 13, Y + 5, z + 0.8));
+      q.push(V(x0 - 13, Y + 3.6, z), V(x0 - 13, Y, z)); sBox(d, x0 - 9, z, 8, 1.6, 1.4, Y + 3.6);
     });
-    const tx = 74, tz = -40; p.push(...ring(V(tx, Y, tz), [1.4, 1.4], 'y', 20), V(tx - 1.4, Y, tz), V(tx - 1.1, Y + 24, tz), V(tx + 1.4, Y, tz), V(tx + 1.1, Y + 24, tz), V(tx, Y, tz - 1.4), V(tx, Y + 24, tz - 1.1), V(tx, Y, tz + 1.4), V(tx, Y + 24, tz + 1.1));
-    p.push(...ring(V(tx, Y + 24, tz), [3, 3], 'y', 24), ...ring(V(tx, Y + 27.5, tz), [3.6, 3.6], 'y', 24), ...ring(V(tx, Y + 28.5, tz), [2.4, 2.4], 'y', 24));
-    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; p.push(V(tx + Math.cos(a) * 3, Y + 24, tz + Math.sin(a) * 3), V(tx + Math.cos(a) * 3.6, Y + 27.5, tz + Math.sin(a) * 3.6)); }
-    drawing(p, 0xd6e4ff, .95); }
-  // office building (Air Transport Scenario 2035+)
-  { const p = box(46, 16, 14, 10, 12); for (let fl = 1; fl < 4; fl++) p.push(...rect(39, 11, 53, 21, Y + fl * 3)); for (let x = 40; x <= 52; x += 2) p.push(V(x, Y, 21), V(x, Y + 12, 21)); drawing(p, 0xd6e4ff, .95); }
-  // hydrogen tanks (DLR)
-  { const p = [], c = V(18, Y + 2.2, 30);
-    for (let x = -5; x <= 5; x += 2.5) p.push(...ring(V(c.x + x, c.y, c.z), [2, 2], 'x', 28));
-    p.push(V(c.x - 5, c.y + 2, c.z), V(c.x + 5, c.y + 2, c.z), V(c.x - 5, c.y - 2, c.z), V(c.x + 5, c.y - 2, c.z), V(c.x - 5, c.y, c.z + 2), V(c.x + 5, c.y, c.z + 2), V(c.x - 5, c.y, c.z - 2), V(c.x + 5, c.y, c.z - 2));
-    p.push(...ellipsoid(V(c.x - 5, c.y, c.z), 1.4, 2, 2), ...ellipsoid(V(c.x + 5, c.y, c.z), 1.4, 2, 2));
-    [-3, 3].forEach(x => p.push(V(c.x + x, Y, c.z - 1.6), V(c.x + x, c.y - 1.5, c.z - 1.6), V(c.x + x, Y, c.z + 1.6), V(c.x + x, c.y - 1.5, c.z + 1.6)));
-    p.push(...ellipsoid(V(29, Y + 3.5, 32), 3.4, 3.4, 3.4), V(26, Y, 32), V(27, Y + 1.2, 32), V(32, Y, 32), V(31, Y + 1.2, 32));
-    drawing(p, 0x9ef0c4, .95); }
-  // small unmanned helicopter (certification project)
-  drawing(helicopter(V(34, Y, -24), 0.7, 0.8), 0x9ec0ff, .9);
-  function garage(x, z, w, d, h) { const p = [], hw = w / 2, hd = d / 2; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([i, j]) => p.push(V(x + i * hw, Y, z + j * hd), V(x + i * hw, Y + h + (j < 0 ? 1.2 : 0), z + j * hd))); p.push(V(x - hw, Y + h + 1.2, z - hd), V(x + hw, Y + h + 1.2, z - hd), V(x - hw, Y + h, z + hd), V(x + hw, Y + h, z + hd), V(x - hw, Y + h + 1.2, z - hd), V(x - hw, Y + h, z + hd), V(x + hw, Y + h + 1.2, z - hd), V(x + hw, Y + h, z + hd), V(x - hw, Y, z - hd), V(x + hw, Y, z - hd)); for (let k = 1; k < 4; k++) p.push(V(x - hw, Y, z - hd + d * k / 4), V(x - hw, Y + h, z - hd + d * k / 4)); return p; }
-  // garage with the electric motorcycle (left)
-  { const gx = -30, gz = 16, p = garage(gx, gz, 14, 10, 6), o = V(gx, Y, gz + 0.5), mb = [], wr = 1.0;
-    mb.push(...ring(V(-2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(-2.2, wr, 0), [0.35, 0.35], 'z', 12), ...ring(V(2.2, wr, 0), [0.35, 0.35], 'z', 12));
-    mb.push(V(2.2, wr, 0), V(1.5, 2.9, 0), V(1.5, 2.9, 0), V(1.9, 3.3, 0), V(1.5, 2.9, 0), V(-0.4, 2.4, 0), V(-0.4, 2.4, 0), V(-2.2, wr, 0), V(-0.4, 2.4, 0), V(-1.6, 2.7, 0), V(-1.6, 2.7, 0), V(-2.8, 2.6, 0), V(0.9, 2.7, 0), V(-0.2, 1.4, 0), V(-0.2, 1.4, 0), V(-2.2, wr, 0), V(-0.2, 1.4, 0), V(1.1, 1.6, 0), V(1.1, 1.6, 0), V(1.5, 2.9, 0));
-    mb.push(...box(0.2, 0, 1.6, 0.9, 0.9, 1.3));
-    p.push(...mb.map(v => v.clone().multiplyScalar(0.95).add(o)));
-    drawing(p, 0xd6e4ff, .95); }
-  // garage with the hyperloop pod and its tube
-  { const gx = -34, gz = -12, p = garage(gx, gz, 16, 10, 6);
-    p.push(...ellipsoid(V(gx, Y + 1.6, gz + 1), 4.6, 1.3, 1.3), ...ring(V(gx - 2, Y + 1.6, gz + 1), [1.3, 1.3], 'x', 24), ...ring(V(gx + 2, Y + 1.6, gz + 1), [1.3, 1.3], 'x', 24));
-    for (let x = gx - 8; x > -170; x -= 12) p.push(V(x, Y, gz + 1), V(x, Y + 3.2, gz + 1));
-    p.push(V(gx - 8, Y + 3.2, gz - 0.2), V(-170, Y + 3.2, gz - 0.2), V(gx - 8, Y + 5.6, gz - 0.2), V(-170, Y + 5.6, gz - 0.2), V(gx - 8, Y + 3.2, gz + 2.2), V(-170, Y + 3.2, gz + 2.2), V(gx - 8, Y + 5.6, gz + 2.2), V(-170, Y + 5.6, gz + 2.2));
-    drawing(p, 0x9ec0ff, .95); }
-  // TUM building with the letters on its roof
-  { const bx = -38, bz = 40, p = box(bx, bz, 26, 10, 7); for (let x = bx - 12; x <= bx + 12; x += 2) p.push(V(x, Y, bz + 5), V(x, Y + 7, bz + 5));
-    const yy = Y + 7.05, s = 2.2, L0 = V(bx - 7, yy, bz - 2.5);
-    [[0, 0, 3, 0], [1.5, 0, 1.5, 3], [4, 0, 4, 3], [4, 3, 6, 3], [6, 3, 6, 0], [7.5, 3, 7.5, 0], [7.5, 0, 8.75, 1.5], [8.75, 1.5, 10, 0], [10, 0, 10, 3]]
-      .forEach(([a, b, c, d]) => p.push(V(L0.x + a * s * 0.62, yy, L0.z + b * s * 0.8), V(L0.x + c * s * 0.62, yy, L0.z + d * s * 0.8)));
-    drawing(p, 0xffffff, .95); }
-  // start-up office with the dual-mode generator on its roof: vertical-axis turbine, two curved vanes, solar sheet arc, base
-  const SU = V(-60, Y, -24);
-  { const p = box(SU.x, SU.z, 14, 10, 6); for (let x = SU.x - 6; x <= SU.x + 6; x += 2) p.push(V(x, Y + 1, SU.z + 5), V(x, Y + 5, SU.z + 5));
-    const b = Y + 6, c = V(SU.x, b + 7, SU.z);
-    p.push(...box(SU.x, SU.z, 6, 3, 0.8, b), ...box(SU.x, SU.z, 3.5, 2, 0.6, b + 0.8));   // stepped base
-    p.push(V(c.x, b + 1.4, c.z), V(c.x, b + 12.5, c.z));                                  // shaft
-    for (const sd of [-1, 1]) { for (let k = 0; k < 10; k++) { const a0 = k / 10 * Math.PI, a1 = (k + 1) / 10 * Math.PI; for (const yy of [b + 2, b + 7, b + 12]) { const sc = yy === b + 7 ? 1 : 0.8; p.push(V(c.x + sd * Math.sin(a0) * 1.6 * sc, yy, c.z + sd * (1 - Math.cos(a0)) * 1.2 * sc), V(c.x + sd * Math.sin(a1) * 1.6 * sc, yy, c.z + sd * (1 - Math.cos(a1)) * 1.2 * sc)); } }
-      p.push(V(c.x + sd * 1.6, b + 2, c.z + sd * 1.2), V(c.x + sd * 1.6, b + 12, c.z + sd * 1.2)); }
-    const R0 = 5.2; for (let k = 0; k < 12; k++) { const a0 = Math.PI * (0.05 + 0.9 * k / 12), a1 = Math.PI * (0.05 + 0.9 * (k + 1) / 12);  // polygon frame arc
-      const P = a => V(c.x - Math.cos(a) * R0, b + 1.6 + Math.sin(a) * R0 * 1.9, c.z); p.push(P(a0), P(a1));
-      if (k > 1 && k < 10) { const Q = a => V(c.x - Math.cos(a) * (R0 - 0.7), b + 1.6 + Math.sin(a) * (R0 - 0.7) * 1.9, c.z); p.push(Q(a0), Q(a1), P(a0), Q(a0)); } }  // solar sheet band
-    p.push(V(c.x - R0 * Math.cos(Math.PI * 0.05), b + 1.6, c.z), V(c.x - 3, b + 0.8, c.z), V(c.x + R0 * Math.cos(Math.PI * 0.05), b + 1.6, c.z), V(c.x + 3, b + 0.8, c.z));
-    drawing(p, 0x9ef0c4, .95); }
-  // University of Indonesia building with the letters on its roof
-  { const bx = -56, bz = 24, p = box(bx, bz, 18, 10, 8); for (let x = bx - 8; x <= bx + 8; x += 2) p.push(V(x, Y, bz + 5), V(x, Y + 8, bz + 5));
-    p.push(V(bx, Y + 8, bz - 2), V(bx, Y + 14, bz - 2), ...box(bx, bz - 2, 2.4, 2.4, 4, Y + 8));
-    const yy = Y + 8.05, L0 = V(bx - 6, yy, bz - 1); [[0, 3, 0, 0], [0, 0, 2.4, 0], [2.4, 0, 2.4, 3], [4, 0, 4, 3]].forEach(([a, b2, c2, d]) => p.push(V(L0.x + a * 1.3, yy, L0.z + b2 * 1.3), V(L0.x + c2 * 1.3, yy, L0.z + d * 1.3)));
-    drawing(p, 0xffffff, .95); }
-  // mountain ridge outline behind the runway
-  { const p = [], z = -200, f = x => Y + 18 + 14 * Math.sin(x * 0.02) + 9 * Math.sin(x * 0.055 + 1.3) + 5 * Math.sin(x * 0.13 + 0.4);
-    for (let x = -260; x < 260; x += 6) { p.push(V(x, f(x), z), V(x + 6, f(x + 6), z)); if ((x / 6) % 4 === 0) p.push(V(x, f(x), z), V(x + 8, Y + 4, z + 10)); }
-    for (let x = -260; x < 260; x += 6) { const g = x2 => Y + 8 + 8 * Math.sin(x2 * 0.03 + 2) ; p.push(V(x, g(x), z + 25), V(x + 6, g(x + 6), z + 25)); }
-    drawing(p, 0xb8d0ff, .7); }
+    const tx = 92, tz = -46; q.push(V(tx - 1.4, Y, tz), V(tx - 1.1, Y + 24, tz), V(tx + 1.4, Y, tz), V(tx + 1.1, Y + 24, tz), V(tx, Y, tz + 1.4), V(tx, Y + 24, tz + 1.1));
+    q.push(...ring(V(tx, Y + 24, tz), [3, 3], 'y', 24), ...ring(V(tx, Y + 27.5, tz), [3.6, 3.6], 'y', 24), ...ring(V(tx, Y + 28.5, tz), [2.4, 2.4], 'y', 24), ...ring(V(tx, Y + 30.5, tz), [2.4, 2.4], 'y', 24));
+    for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; q.push(V(tx + Math.cos(a) * 3, Y + 24, tz + Math.sin(a) * 3), V(tx + Math.cos(a) * 3.6, Y + 27.5, tz + Math.sin(a) * 3.6)); }
+    d.g.dispose(); const all = p.concat(q); d.g = new T.BufferGeometry().setFromPoints(all); d.l.geometry = d.g; d.n = all.length;
+    solid(d, new T.CylinderGeometry(1.2, 1.4, 24, 10), tx, Y + 12, tz); solid(d, new T.CylinderGeometry(3.6, 3, 3.5, 16), tx, Y + 25.75, tz); solid(d, new T.CylinderGeometry(2.4, 2.4, 3, 16), tx, Y + 29, tz); }
+  // small curved office (Air Transport Scenario 2035+): four angled facade segments, five floors, roof sign
+  { const cx = 54, cz = 44, R0 = 16, segs = 4, h = 10, dep = 4, p = [], d = drawing([], 0xd6e4ff, .95, 'ats');
+    for (let i = 0; i < segs; i++) { const a = -0.55 + i * 0.28, x = cx + Math.sin(a) * R0, z = cz - Math.cos(a) * R0, wseg = R0 * 0.29;
+      const m = new T.Matrix4().makeRotationY(-a).setPosition(x, 0, z), pts = box(0, 0, wseg, dep, h); for (let f = 2; f < h; f += 2) pts.push(...rect(-wseg / 2, -dep / 2, wseg / 2, dep / 2, Y + f));
+      for (let k = -1; k <= 1; k++) pts.push(V(k * wseg / 4, Y, dep / 2), V(k * wseg / 4, Y + h, dep / 2));
+      pts.forEach(v => p.push(v.clone().applyMatrix4(m))); const s = sBox(d, 0, 0, wseg, dep, h); s.position.set(x, Y + h / 2, z); s.rotation.y = -a; }
+    p.push(...box(cx - 1, cz - R0 + 0.5, 5, 1.4, 2.2, Y + h));
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; sBox(d, cx - 1, cz - R0 + 0.5, 5, 1.4, 2.2, Y + h); }
+
+  // University of Indonesia rectorate tower: stacked floors with sloping roof skirts under a tall pyramid roof
+  const UI = V(-46, Y, -44);
+  { const p = [], d = drawing([], 0xffffff, .95, 'ui'), s0 = 15, s1 = 12, fh = 1.9, n = 8, y0 = Y + 1.6;
+    p.push(...box(UI.x, UI.z, s1 - 2, s1 - 2, 1.6)); sBox(d, UI.x, UI.z, s1 - 2, s1 - 2, 1.6);
+    for (let i = 0; i < n; i++) { const y = y0 + i * fh;
+      p.push(...sq(UI.x, UI.z, s0, y), ...sq(UI.x, UI.z, s1, y + 0.55)); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => p.push(V(UI.x + a * s0 / 2, y, UI.z + b * s0 / 2), V(UI.x + a * s1 / 2, y + 0.55, UI.z + b * s1 / 2), V(UI.x + a * s1 / 2, y + 0.55, UI.z + b * s1 / 2), V(UI.x + a * s1 / 2, y + fh, UI.z + b * s1 / 2)));
+      for (let k = -2; k <= 2; k++) { p.push(V(UI.x + k * 2.2, y + 0.75, UI.z + s1 / 2), V(UI.x + k * 2.2, y + fh - 0.1, UI.z + s1 / 2), V(UI.x + s1 / 2, y + 0.75, UI.z + k * 2.2), V(UI.x + s1 / 2, y + fh - 0.1, UI.z + k * 2.2)); }
+      sSq(d, UI.x, UI.z, s0, s1, 0.55, y); sBox(d, UI.x, UI.z, s1, s1, fh - 0.55, y + 0.55); }
+    const yt = y0 + n * fh, s2 = 8, ht = 2.4;
+    p.push(...box(UI.x, UI.z, s2, s2, ht, yt)); sBox(d, UI.x, UI.z, s2, s2, ht, yt);
+    const yr = yt + ht, sr = 13, ap = V(UI.x, yr + 9, UI.z);
+    p.push(...sq(UI.x, UI.z, sr, yr)); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => p.push(V(UI.x + a * sr / 2, yr, UI.z + b * sr / 2), ap)); p.push(ap, V(ap.x, ap.y + 1.2, ap.z));
+    solid(d, new T.ConeGeometry(sr / Math.SQRT2, 9, 4, 1), UI.x, yr + 4.5, UI.z, Math.PI / 4);
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // hyperloop garage in front of the UI tower, with the pod inside and the tube leaving to the left
+  { const gx = -46, gz = -24, d = drawing([], 0x9ec0ff, .95, 'hyper'), p = garage(d, gx, gz, 15, 8, 5);
+    const c = V(gx + 1, Y + 1.3, gz + 0.5), Lp = 4.4, rp = 1.05;
+    for (let k = -3; k <= 3; k++) { const t = k / 3.6, x = c.x + t * Lp, rr = rp * Math.sqrt(1 - t * t * (t < 0 ? 1 : 0.85)); p.push(...ring(V(x, c.y, c.z), [rr, rr * 0.8], 'x', 24)); }
+    for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; for (let j = -4; j < 4; j++) { const t0 = j / 4.4, t1 = (j + 1) / 4.4, f = t => { const rr = rp * Math.sqrt(Math.max(0, 1 - t * t * (t < 0 ? 1 : 0.85))); return V(c.x + t * Lp * 1.2, c.y + Math.sin(a) * rr * 0.8, c.z + Math.cos(a) * rr); }; p.push(f(t0), f(t1)); } }
+    const ty = Y + 2.2, tr = 1.6, x0 = gx - 7.5;
+    for (let x = x0; x > -190; x -= 9) { p.push(...ring(V(x, ty, gz), [tr, tr], 'x', 20)); p.push(V(x - 4.5, Y, gz - 1), V(x - 4.5, ty - tr, gz), V(x - 4.5, Y, gz + 1), V(x - 4.5, ty - tr, gz)); }
+    for (let k = 0; k < 4; k++) { const a = k / 4 * 6.283 + 0.785; p.push(V(x0, ty + Math.sin(a) * tr, gz + Math.cos(a) * tr), V(-190, ty + Math.sin(a) * tr, gz + Math.cos(a) * tr)); }
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length;
+    const pod = solid(d, new T.SphereGeometry(1, 14, 10), c.x, c.y, c.z); pod.scale.set(Lp * 1.1, rp * 0.75, rp * 0.95);
+    const tg = new T.CylinderGeometry(tr, tr, 190 + x0, 14); tg.rotateZ(Math.PI / 2); solid(d, tg, (x0 - 190) / 2, ty, gz); }
+  // dual-mode wind and solar generator (start-up), next to the UI tower
+  { const c = V(-70, Y, -36), k = 1.5, d = drawing([], 0x9ef0c4, .95, 'wind'), p = [], P = (x, y, z) => V(c.x + x * k, c.y + y * k, c.z + z * k);
+    for (const sd of [-1, 1]) { const fx = sd * 2.3; p.push(...box(c.x + fx * k, c.z, 2.2 * k, 3.2 * k, 0.5 * k), ...box(c.x + fx * k, c.z, 1.3 * k, 1.8 * k, 0.5 * k, Y + 0.5 * k)); sBox(d, c.x + fx * k, c.z, 2.2 * k, 3.2 * k, 0.5 * k); }
+    p.push(...box(c.x, c.z, 3.6 * k, 0.9 * k, 0.3 * k, Y + 0.7 * k)); sBox(d, c.x, c.z, 3.6 * k, 0.9 * k, 0.3 * k, Y + 0.7 * k);
+    p.push(P(0, 1, 0), P(0, 6.6, 0));
+    for (const sd of [-1, 1]) { for (let i = 0; i < 10; i++) { const a0 = i / 10 * Math.PI, a1 = (i + 1) / 10 * Math.PI; for (const yy of [1.4, 6.2]) p.push(P(sd * Math.sin(a0) * 1.1, yy, sd * (1 - Math.cos(a0)) * 0.7 - sd * 0.7), P(sd * Math.sin(a1) * 1.1, yy, sd * (1 - Math.cos(a1)) * 0.7 - sd * 0.7)); }
+      p.push(P(sd * 0.001, 1.4, sd * 0.7), P(sd * 0.001, 6.2, sd * 0.7), P(0, 1.4, -sd * 0.7), P(0, 6.2, -sd * 0.7));
+      const vg = new T.CylinderGeometry(0.7 * k, 0.7 * k, 4.8 * k, 10, 1, true, sd > 0 ? 0 : Math.PI, Math.PI); const v = solid(d, vg, c.x, Y + 3.8 * k, c.z); v.scale.x = 1.57; }
+    const R1 = 3.4, cy = 3.7, frame = [];
+    for (let i = 0; i <= 10; i++) { const a = Math.PI * (1.25 + i / 10 * 2.5) / 2 * 0.8 - 0.1; }
+    const pts = []; for (let i = 0; i <= 10; i++) { const a = -Math.PI * 0.9 + i / 10 * Math.PI * 1.8; pts.push([Math.sin(a) * R1, cy + Math.cos(a) * R1 * 1.05]); }
+    for (let i = 0; i < 10; i++) p.push(P(pts[i][0], pts[i][1], 0), P(pts[i + 1][0], pts[i + 1][1], 0));
+    p.push(P(pts[0][0], pts[0][1], 0), P(-0.6, 1.0, 0), P(pts[10][0], pts[10][1], 0), P(0.6, 1.0, 0));
+    for (const range of [[1, 4], [6, 9]]) for (let i = range[0]; i < range[1]; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], o = 1.0; p.push(P(x0, y0, -o), P(x1, y1, -o), P(x0, y0, o), P(x1, y1, o), P(x0, y0, -o), P(x0, y0, o)); if (i === range[1] - 1) p.push(P(x1, y1, -o), P(x1, y1, o)); }
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // TUM main building clock tower, below the hyperloop garage
+  { const tx = -50, tz = 16, d = drawing([], 0xffffff, .95, 'tum'), p = [];
+    p.push(...box(tx, tz, 13, 13, 5)); sBox(d, tx, tz, 13, 13, 5);
+    for (let k = -5; k <= 5; k += 2) p.push(V(tx + k, Y + 4, tz + 6.5), V(tx + k + 1, Y + 5, tz + 6.5), V(tx + k + 1, Y + 4, tz + 6.5), V(tx + k, Y + 5, tz + 6.5));
+    p.push(...box(tx, tz, 9, 9, 8, Y + 5)); sBox(d, tx, tz, 9, 9, 8, Y + 5);
+    p.push(...box(tx, tz, 10, 10, 0.6, Y + 13)); sBox(d, tx, tz, 10, 10, 0.6, Y + 13);
+    p.push(...box(tx, tz, 8.4, 8.4, 4.4, Y + 13.6)); sBox(d, tx, tz, 8.4, 8.4, 4.4, Y + 13.6);
+    p.push(...sq(tx, tz, 8.4, Y + 18.6)); [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(([a, b]) => p.push(V(tx + a * 4.2, Y + 18, tz + b * 4.2), V(tx + a * 4.2, Y + 18.6, tz + b * 4.2)));
+    for (const [fz, rotx] of [[tz + 4.5, 'z']]) { p.push(...ring(V(tx, Y + 9.6, fz + 0.02), [1.7, 1.7], 'z', 32), ...ring(V(tx, Y + 9.6, fz + 0.02), [1.2, 1.2], 'z', 24), V(tx, Y + 9.6, fz + 0.03), V(tx, Y + 10.8, fz + 0.03), V(tx, Y + 9.6, fz + 0.03), V(tx + 0.8, Y + 9.9, fz + 0.03));
+      for (const sx of [-3, 3]) p.push(...ring(V(tx + sx, Y + 9.6, fz + 0.02), [0.7, 0.7], 'z', 20));
+      for (const sx of [-2.8, 0, 2.8]) p.push(...rect(tx + sx - 0.6, fz + 0.02, tx + sx + 0.6, fz + 0.02, Y + 5.6).slice(0, 0), V(tx + sx - 0.6, Y + 5.6, fz + 0.02), V(tx + sx - 0.6, Y + 7.8, fz + 0.02), V(tx + sx + 0.6, Y + 5.6, fz + 0.02), V(tx + sx + 0.6, Y + 7.8, fz + 0.02), V(tx + sx - 0.6, Y + 7.8, fz + 0.02), V(tx + sx + 0.6, Y + 7.8, fz + 0.02));
+      for (const sx of [-2.7, -0.9, 0.9, 2.7]) p.push(V(tx + sx - 0.4, Y + 15, tz + 4.22), V(tx + sx - 0.4, Y + 16.8, tz + 4.22), V(tx + sx + 0.4, Y + 15, tz + 4.22), V(tx + sx + 0.4, Y + 16.8, tz + 4.22), V(tx + sx - 0.4, Y + 16.8, tz + 4.22), V(tx + sx + 0.4, Y + 16.8, tz + 4.22), V(tx + sx - 0.4, Y + 15, tz + 4.22), V(tx + sx + 0.4, Y + 15, tz + 4.22)); }
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // TUfast garage with the electric race bike, next to the TUM tower
+  { const gx = -30, gz = 18, d = drawing([], 0xd6e4ff, .95, 'tufast'), p = garage(d, gx, gz, 13, 8, 5), o = V(gx, Y, gz + 0.5), mb = [], wr = 1.0;
+    mb.push(...ring(V(-2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(-2.2, wr, 0), [0.6, 0.6], 'z', 20), ...ring(V(2.2, wr, 0), [0.55, 0.55], 'z', 20));
+    mb.push(V(2.2, wr, 0), V(1.6, 2.8, 0), V(1.6, 2.8, 0), V(2.4, 3.4, 0), V(2.4, 3.4, 0), V(1.2, 3.5, 0), V(1.2, 3.5, 0), V(0.2, 2.9, 0), V(0.2, 2.9, 0), V(-1.0, 2.9, 0), V(-1.0, 2.9, 0), V(-1.6, 3.2, 0), V(-1.6, 3.2, 0), V(-2.9, 2.9, 0), V(-2.9, 2.9, 0), V(-2.4, 2.4, 0), V(-2.4, 2.4, 0), V(-0.6, 2.2, 0), V(1.6, 2.8, 0), V(1.4, 1.2, 0), V(1.4, 1.2, 0), V(-0.4, 1.0, 0), V(-0.4, 1.0, 0), V(-2.2, wr, 0), V(-0.4, 1.0, 0), V(-0.6, 2.2, 0));
+    p.push(...mb.map(v => v.clone().add(o)), ...mb.map(v => v.clone().add(o).add(V(0, 0, 0.5))));
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // mountains: one ridge line that follows the contour, with a solid face under it
+  { const z = -200, f = x => Y + 22 + 15 * Math.sin(x * 0.02 + 0.6) + 9 * Math.sin(x * 0.055 + 1.3) + 5 * Math.sin(x * 0.13 + 0.4) - 8 * (Math.abs(x) / 260) ** 2, p = [], sh = new T.Shape();
+    sh.moveTo(-260, Y); for (let x = -260; x <= 260; x += 4) { sh.lineTo(x, f(x)); if (x < 260) p.push(V(x, f(x), z), V(x + 4, f(x + 4), z)); } sh.lineTo(260, Y); sh.closePath();
+    const d = drawing(p, 0xb8d0ff, .85, 'hobby'); const m = solid(d, new T.ShapeGeometry(sh), 0, 0, z); m.position.y = 0; }
 
   const grid = new T.GridHelper(500, 100, 0x3d63c4, 0x1c3478);
   grid.position.y = GROUND_Y + 0.005; grid.material.transparent = true; grid.material.opacity = 0; grid.material.depthWrite = false;
   scene.add(grid);
 
-  /* ---------- information board on the hangar front ---------- */
-  const boardTex = canvasTex(1600, 560, () => {});
+  /* ---------- information board on the hangar: retro split-flap style ---------- */
+  const boardTex = canvasTex(1600, 600, () => {});
   function drawBoard() {
     const c = boardTex.image, x = c.getContext('2d'), W = c.width, H = c.height;
-    x.textAlign = 'left';
-    x.fillStyle = '#05070c'; x.fillRect(0, 0, W, H);
-    x.strokeStyle = '#2b3244'; x.lineWidth = 6; x.strokeRect(3, 3, W - 6, H - 6);
-    x.fillStyle = '#ffd23f'; x.font = '800 74px Archivo, Arial, sans-serif'; x.textBaseline = 'middle'; x.fillText('Information', 50, 70);
-    x.fillStyle = '#9aa4ba'; x.font = '600 44px Inter, Arial, sans-serif'; x.textAlign = 'right'; x.fillText('STR · Stuttgart Airport', W - 50, 74); x.textAlign = 'left';
-    x.fillStyle = '#2b3244'; x.fillRect(40, 128, W - 80, 4);
-    [['Based in', 'Stuttgart, Germany', 'Ready to Depart', '#3ee08f'], ['Relocation', 'Germany, UK, and Europe', 'Boarding', '#ffc533'], ['Right to Work', 'Germany, UK, and Indonesia', 'Checked In', '#3ee08f']].forEach((r, i) => {
-      const y = 205 + i * 125;
-      x.fillStyle = '#ffd23f'; x.font = '700 50px Inter, Arial, sans-serif'; x.fillText(r[0], 50, y);
-      x.fillStyle = '#e6ebf5'; x.font = '500 50px Inter, Arial, sans-serif'; x.fillText(r[1], 420, y);
-      x.font = '700 44px Inter, Arial, sans-serif'; const tw = x.measureText(r[2]).width;
-      x.fillStyle = r[3] + '33'; x.fillRect(W - 80 - tw - 30, y - 38, tw + 60, 76);
-      x.fillStyle = r[3]; x.fillText(r[2], W - 80 - tw, y + 2);
-      if (i < 2) { x.fillStyle = '#161b27'; x.fillRect(40, y + 62, W - 80, 3); }
+    x.textBaseline = 'middle'; x.textAlign = 'left';
+    const bg = x.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a3a4c'); bg.addColorStop(1, '#1b2735'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#0f1620'; x.lineWidth = 10; x.strokeRect(5, 5, W - 10, H - 10);
+    // header: yellow pictogram, title, sub-labels
+    x.fillStyle = '#f4c20d'; x.fillRect(40, 26, 100, 100);
+    x.fillStyle = '#1b2735'; x.beginPath(); x.moveTo(62, 92); x.lineTo(118, 62); x.lineTo(124, 70); x.lineTo(76, 96); x.closePath(); x.fill(); x.fillRect(64, 104, 56, 6);
+    x.beginPath(); x.moveTo(90, 74); x.lineTo(80, 50); x.lineTo(88, 48); x.lineTo(104, 68); x.fill();
+    x.fillStyle = '#ffffff'; x.font = '700 64px Inter, Arial, sans-serif'; x.fillText('Information', 166, 58);
+    x.fillStyle = '#f4c20d'; x.font = '700 40px Inter, Arial, sans-serif'; x.fillText('STR · Stuttgart Airport', 168, 108);
+    const cols = [[34, 13, 'Category'], [432, 26, 'Detail'], [1180, 12, 'Remarks']], cw = 28;
+    x.font = '600 26px Inter, Arial, sans-serif'; x.fillStyle = '#ffffff'; cols.forEach(([cx, , t]) => x.fillText(t, cx, 168)); x.fillStyle = '#f4c20d'; cols.forEach(([cx, , t]) => x.fillText(t === 'Category' ? 'Kategorie' : t === 'Detail' ? 'Angabe' : 'Bemerkung', cx + x.measureText(t).width + 16, 168));
+    const rows = [['BASED IN', 'STUTTGART, GERMANY', 'ON SCHEDULE'], ['RELOCATION', 'GERMANY, UK, AND EUROPE', 'BOARDING'], ['RIGHT TO WORK', 'GERMANY, UK, AND INDONESIA', 'CHECKED IN']];
+    rows.forEach((r, i) => {
+      const y = 260 + i * 112;
+      cols.forEach(([cx, n], j) => {
+        for (let q = 0; q < n; q++) {
+          const X = cx + q * cw; x.fillStyle = '#0b0f14'; x.fillRect(X, y - 40, cw - 4, 80);
+          x.fillStyle = 'rgba(255,255,255,.05)'; x.fillRect(X, y - 40, cw - 4, 40);
+          x.fillStyle = '#000'; x.fillRect(X, y - 1, cw - 4, 2);
+          const ch = (r[j][q] || ' '); if (ch !== ' ') { x.fillStyle = '#f4c20d'; x.font = '700 42px "Courier New", Courier, monospace'; x.textAlign = 'center'; x.fillText(ch, X + (cw - 4) / 2, y + 3); x.textAlign = 'left'; }
+        }
+      });
     });
     boardTex.needsUpdate = true;
   }
   drawBoard();
   const boardMat = new T.MeshBasicMaterial({ map: boardTex, transparent: true, opacity: 0, fog: false, toneMapped: false, side: T.DoubleSide, depthTest: false });
-  const board = new T.Mesh(new T.PlaneGeometry(60, 21), boardMat);
-  board.position.set(0, GROUND_Y + 24, HZ - 2);
+  const board = new T.Mesh(new T.PlaneGeometry(60, 22.5), boardMat);
+  board.position.set(0, GROUND_Y + 24.5, HZ - 2);
   board.rotation.x = -0.42;
   board.renderOrder = 5;
   scene.add(board);
@@ -505,22 +574,22 @@
     { obj: cabin, p: [0, 0.6, -0.95], ph: 'p', grp: 'cabin', href: '#p-sisal', b: 'Safran Challenge, Paris', sh: 'Safran', s: 'Winner · Make Your Flight Sustainable Challenge', o: [0.1, -1.3] },
     { obj: fin, p: [0.1, 3.2, -1.6], ph: 'p', grp: 'tail', href: '#experience', b: 'Mubea Aerostructures GmbH', sh: 'Mubea', s: 'Working Student · Configuration Management', o: [1, -1] },
     { obj: wings[0], p: [7.3, 0.2, 4.4], ph: 'p', grp: 'wing', href: '#p-dbf', b: 'UAV Teams (TUM and UI)', sh: 'UAV Teams', s: 'Aerodynamics and Winglets', o: [1.1, 0.4] },
-    { w: [HELI.x, Y + 2, HELI.z], ph: 'a', href: '#experience', b: 'PT Pertamina Hulu Energi', sh: 'Pertamina', s: 'Engineering Intern · Engine Maintenance', o: [0.7, -0.9] },
-    { w: [18, Y + 4.2, 30], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [0.3, 0.9] },
-    { w: [56, Y + 8, -30], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [0.4, -0.9] },
-    { w: [46, Y + 12, 16], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.5, 0.8] },
-    { w: [34, Y + 1.7, -24], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.5, -0.9] },
-    { w: [-30, Y + 3, 16.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [-0.5, 0.9] },
-    { w: [-34, Y + 2.9, -11], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'UI Hyperloop Team', s: 'Co-Team Lead', o: [-0.6, -0.9] },
-    { w: [-38, Y + 7, 40], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.5, 0.8] },
-    { w: [SU.x, Y + 19, SU.z], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: "Founder · Dual-Mode Wind and Solar Generator", o: [-0.6, -0.6] },
-    { w: [-56, Y + 14, 22], ph: 'a', href: '#education', b: 'University of Indonesia', sh: 'UI', s: 'B.Eng. Mechanical Engineering · Most Outstanding Student #1', o: [-0.5, 0.8] },
-    { w: [-120, Y + 30, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, -0.7] }
+    { id: 'heli', w: [HELI.x, Y + 2.5, HELI.z], ph: 'a', href: '#experience', b: 'PT Pertamina Hulu Energi', sh: 'Pertamina', s: 'Engineering Intern · Engine Maintenance', o: [0.6, -0.9] },
+    { id: 'uas', w: [38, Y + 1.7, 13], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.6, 0.6] },
+    { id: 'h2', w: [17, Y + 4.2, 17], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [-0.3, 0.9] },
+    { id: 'airport', w: [76, Y + 8, -30], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [-0.3, -0.9] },
+    { id: 'ats', w: [52, Y + 11, 29], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.4, 0.8] },
+    { id: 'ui', w: [UI.x, Y + 30, UI.z], ph: 'a', href: '#education', b: 'University of Indonesia', sh: 'UI', s: 'B.Eng. Mechanical Engineering · Most Outstanding Student #1', o: [0.4, -0.6] },
+    { id: 'hyper', w: [-45, Y + 2.4, -23.5], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'UI Hyperloop Team', s: 'Co-Team Lead', o: [-0.5, 0.7] },
+    { id: 'wind', w: [-70, Y + 10, -36], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: 'Founder · Dual-Mode Wind and Solar Generator', o: [-0.4, -0.8] },
+    { id: 'tum', w: [-50, Y + 18.6, 16], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
+    { id: 'tufast', w: [-30, Y + 3, 18.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
+    { id: 'hobby', w: [0, Y + 40, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, -0.6] }
   ];
   // keep only links that exist on the page; fall back to the projects section
   TAGS.forEach(t => { if (!document.querySelector(t.href)) t.href = document.querySelector('#projects') ? '#projects' : '#top'; });
   const NS = 'http://www.w3.org/2000/svg';
-  let hl = null;
+  let hl = null, hlA = null, sizesDirty = true;
   TAGS.forEach(t => {
     const a = document.createElement('a'); a.className = 'tg ' + t.ph; a.href = t.href;
     const b = document.createElement('b'), lg = document.createElement('span'), sh = document.createElement('span');
@@ -530,24 +599,27 @@
     tagsEl.append(d, a);
     const ln = document.createElementNS(NS, 'line'); ln.setAttribute('class', t.ph); wires.append(ln);
     t.el = a; t.dot = d; t.ln = ln; t.v = new T.Vector3(...(t.p || t.w));
-    if (t.grp) {
-      const on = () => { hl = t.grp; a.classList.add('on'); apply(); }, off = () => { hl = null; a.classList.remove('on'); apply(); };
-      a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off);
-    }
+    const on = () => { if (t.grp) hl = t.grp; else hlA = t.id; a.classList.add('on'); sizesDirty = true; apply(); };
+    const off = () => { if (t.grp) hl = null; else hlA = null; a.classList.remove('on'); sizesDirty = true; apply(); };
+    a.addEventListener('mouseenter', on); a.addEventListener('mouseleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off);
   });
 
+  // hover the plane or a drawing -> light it up together with its label; click -> go to that section
   const ray = new T.Raycaster(), mp = new T.Vector2();
-  let hoverGrp = null;
+  let hoverKey = null;
   intro.addEventListener('pointermove', e => {
-    if (e.target.closest && e.target.closest('.tg')) return;
-    const ok = S.blue > 0.6 && S.shrink < 0.3 && e.pointerType !== 'touch';
-    let g = null;
-    if (ok) { const r = cv.getBoundingClientRect(); mp.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mp, cam); const hit = ray.intersectObjects(pickables, false)[0]; g = hit ? hit.object.userData.grp : null; }
-    if (g === hoverGrp) return; hoverGrp = g; hl = g;
-    TAGS.forEach(t => t.el.classList.toggle('on', !!g && t.grp === g));
-    cv.style.cursor = g ? 'pointer' : ''; apply();
+    if (e.pointerType === 'touch' || (e.target.closest && e.target.closest('.tg'))) return;
+    const r = cv.getBoundingClientRect(); mp.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mp, cam);
+    let key = null;
+    if (S.blue > 0.6 && S.shrink < 0.3) { const hit = ray.intersectObjects(pickables, false)[0]; if (hit) key = 'p:' + hit.object.userData.grp; }
+    else if (S.air > 0.85) { const hit = ray.intersectObjects(solids.filter(m => m.visible), false)[0]; if (hit) key = 'a:' + hit.object.userData.id; }
+    if (key === hoverKey) return; hoverKey = key;
+    hl = key && key[0] === 'p' ? key.slice(2) : null; hlA = key && key[0] === 'a' ? key.slice(2) : null;
+    TAGS.forEach(t => t.el.classList.toggle('on', !!key && (t.grp ? t.grp === hl : t.id === hlA)));
+    sizesDirty = true; cv.style.cursor = key ? 'pointer' : ''; apply();
   });
-  intro.addEventListener('click', e => { if (!hoverGrp || (e.target.closest && e.target.closest('a,button'))) return; const t = TAGS.find(t => t.grp === hoverGrp); if (t) location.hash = t.href; });
+  intro.addEventListener('click', e => { if (!hoverKey || (e.target.closest && e.target.closest('a,button'))) return; const t = TAGS.find(t => t.grp ? 'p:' + t.grp === hoverKey : 'a:' + t.id === hoverKey); if (t) location.hash = t.href; });
+
 
   /* ---------- camera path ---------- */
   const KP = [V(0, 0.62, -6.05), V(0, 0.75, -9.5), V(24, 3.2, 6), V(15, 4.2, -12), V(19, 7.5, 9), V(4, 68, 100)];
@@ -556,11 +628,13 @@
 
   /* ---------- state ---------- */
   const S = { zoom: 1, photo: 1, cam: 0, blue: 0, shrink: 0, air: 0, boards: 0 };
-  let lastCam = 0, lastT = performance.now(), blurT = 0;
+
   let W = 1, H = 1, portrait = false;
   const tv = new T.Vector3(), la = new T.Vector3();
 
-  function apply() {
+  let pending = false;
+  function apply() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; update(); }); } }
+  function update() {
     const b = ease(S.blue);
     cpos.getPoint(S.cam, cam.position); clook.getPoint(S.cam, la);
     if (portrait) { const back = la.clone().sub(cam.position).multiplyScalar(-0.35 * seg(S.cam, 0.35, 1)); cam.position.add(back); }
@@ -569,7 +643,7 @@
       const lit = hl && p.grp === hl && b > 0.5;
       p.mat.color.copy(p.base).lerp(lit ? ORANGEL : BLUEL, b);
       p.mat.transparent = b > 0.001; p.mat.opacity = lit ? 0.55 : 1 - 0.86 * b; p.mat.depthWrite = b < 0.5;
-      p.mat.map = b > 0.6 ? null : p.map; p.mat.needsUpdate = p.mat.map !== p.lastMap; p.lastMap = p.mat.map;
+      p.mat.envMapIntensity = 0.4 * (1 - b);
       p.mat.metalness = p.metal * (1 - b);
       if (p.edge) { p.edge.opacity = b; p.edge.color.copy(lit ? ORANGE : LINE); }
     });
@@ -579,13 +653,7 @@
     scene.fog.near = 60 + 220 * b; scene.fog.far = 420 + 400 * b;
     skyU.fade.value = b;
     realMats.forEach(m => { m.opacity = (m.userData.max ?? 1) * (1 - b); });
-    scene.environment = b < 0.5 ? envCube : null;
     occluders.forEach(o => { o.visible = b > 0.35; });
-    // motion blur while the camera moves fast, and a warm cinematic grade in the realistic phase
-    const now = performance.now(), v = Math.abs(S.cam - lastCam) / Math.max(16, now - lastT) * 1000; lastCam = S.cam; lastT = now;
-    const blur = Math.min(2.2, v * 14) * (1 - b) * (S.photo < 0.5 ? 1 : 0);
-    cv.style.filter = `blur(${blur.toFixed(2)}px) contrast(${(1 + 0.07 * (1 - b)).toFixed(3)}) saturate(${(1 + 0.12 * (1 - b)).toFixed(3)}) sepia(${(0.06 * (1 - b)).toFixed(3)})`;
-    clearTimeout(blurT); if (blur > 0.05) blurT = setTimeout(() => { lastCam = S.cam; cv.style.filter = cv.style.filter.replace(/blur\([^)]*\)/, 'blur(0px)'); }, 140);
     intro.style.setProperty('--vg', (1 - b) * (1 - S.photo));
     real.visible = b < 0.999;
     grid.material.opacity = 0.5 * b;
@@ -594,7 +662,7 @@
     const s = 1 - 0.35 * ease(S.shrink);
     ac.scale.setScalar(s); ac.position.set(0, GROUND_Y * (1 - s), 0);
     const n = draws.length;
-    draws.forEach((d, i) => { const st = i / n * 0.6, k = seg(S.air, st, st + 0.4); d.l.visible = k > 0; d.g.setDrawRange(0, Math.floor(d.n * k / 2) * 2); });
+    draws.forEach((d, i) => { const st = i / n * 0.6, k = seg(S.air, st, st + 0.4); d.l.visible = k > 0; d.g.setDrawRange(0, Math.floor(d.n * k / 2) * 2); d.occ.forEach(o => { o.visible = k > 0; }); d.l.material.color.copy(d.id && d.id === hlA ? ORANGE : d.base); });
     boardMat.opacity = ease(S.boards);
     board.visible = S.boards > 0.001;
     photo.style.opacity = S.photo; photo.style.visibility = S.photo < 0.01 ? 'hidden' : 'visible';
@@ -605,10 +673,13 @@
     render();
   }
 
+  let shadowsDone = false;
   function render() {
+    if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
     R.render(scene, cam);
     const showP = seg(S.blue, 0.55, 0.9), showA = seg(S.air, 0.7, 1), compact = portrait || S.shrink > 0.5;
-    intro.classList.toggle('compact', compact);
+    if (intro.classList.contains('compact') !== compact) { intro.classList.toggle('compact', compact); sizesDirty = true; }
+    if (sizesDirty) { TAGS.forEach(t => { t.ew = t.el.offsetWidth; t.eh = t.el.offsetHeight; }); sizesDirty = false; }
     const k = portrait ? 0.5 : (compact ? 0.7 : 1);
     TAGS.forEach(t => {
       const op = t.ph === 'p' ? showP : showA;
@@ -616,7 +687,7 @@
       if (t.obj) { t.obj.updateMatrixWorld(); tv.copy(t.v); t.obj.localToWorld(tv); } else tv.copy(t.v);
       tv.project(cam);
       const x = (tv.x * .5 + .5) * W, y = (-tv.y * .5 + .5) * H;
-      const ew = t.el.offsetWidth, eh = t.el.offsetHeight;
+      const ew = t.ew, eh = t.eh;
       let lx = x + t.o[0] * 120 * k, ly = y + t.o[1] * 70 * k;
       lx = clamp(lx, ew / 2 + 10, W - ew / 2 - 10); ly = clamp(ly, eh / 2 + 14, H - eh / 2 - 44);
       const o = tv.z > 1 ? 0 : op;
@@ -629,7 +700,7 @@
   function size() {
     W = intro.clientWidth || innerWidth; H = innerHeight;
     portrait = W / H < 0.9;
-    R.setSize(W, H, false);
+    R.setPixelRatio(pr()); R.setSize(W, H, false); shadowsDone = false; sizesDirty = true;
     cam.aspect = W / H;
     cam.fov = portrait ? Math.min(72, 40 / Math.max(cam.aspect, 0.45) * 0.8) : 42;
     cam.updateProjectionMatrix();
