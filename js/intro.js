@@ -670,7 +670,7 @@
     { id: 'tum', w: [-55, Y + 18.6, 0], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
     { id: 'tufast', w: [-31, Y + 3, 4.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
     { id: 'twente', w: [-44, Y + 17, 24], ph: 'a', href: '#g-gis1', b: 'University of Twente', sh: 'Twente', s: 'Exchange Semester · Geo-Information Systems', o: [-0.6, 0.6] },
-    { id: 'mun', w: [57, Y + 11.4, 8], ph: 'a', href: '#mun', b: 'Indonesia Model United Nations', sh: 'Model UN', s: 'Secretary-General', o: [0.5, 0.7] },
+    { id: 'mun', w: [57, Y + 11.4, 8], ph: 'a', href: '#g-mun', b: 'Indonesia Model United Nations', sh: 'Model UN', s: 'Secretary-General', o: [0.5, 0.7] },
     { id: 'hobby', w: [0, Y + 8, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, 0.2] }
   ];
   // keep only links that exist on the page; fall back to the projects section
