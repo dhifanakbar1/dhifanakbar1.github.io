@@ -420,8 +420,8 @@
   drawing([V(-200, Y, -86), V(200, Y, -86), V(-200, Y, -74), V(200, Y, -74), V(-60, Y, -74), V(-60, Y, -40), V(60, Y, -74), V(60, Y, -40), V(-140, Y, -86), V(-140, Y, -99), V(140, Y, -86), V(140, Y, -99)], 0xffd166, .8);
   { const p = rect(-90, -74, 90, 66); for (const x of [-12, 12]) p.push(V(x, Y, -13), V(x, Y, 17)); p.push(V(0, Y, -10), V(0, Y, 26)); drawing(p, 0xffd166, .55); }
   // hangar (the information board stands on its roof) and the annex on its right
-  { const d = drawing(box(0, -50.3, 66, 36, 21).concat(box(44, -45, 20, 26, 9), [V(-11, Y, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y, -31.9), V(11, Y + 15.5, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y + 15.5, -31.9), V(-22, Y + 21, HZ - 6), V(-22, Y + 15, HZ - 1.5), V(22, Y + 21, HZ - 6), V(22, Y + 15, HZ - 1.5)]), 0xd6e4ff, .75);
-    sBox(d, 0, -50.3, 66, 36, 21); sBox(d, 44, -45, 20, 26, 9); }
+  { const d = drawing(box(0, -50.3, 66, 36, 21).concat([V(-11, Y, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y, -31.9), V(11, Y + 15.5, -31.9), V(-11, Y + 15.5, -31.9), V(11, Y + 15.5, -31.9), V(-22, Y + 21, HZ - 6), V(-22, Y + 15, HZ - 1.5), V(22, Y + 21, HZ - 6), V(22, Y + 15, HZ - 1.5)]), 0xd6e4ff, .75);
+    sBox(d, 0, -50.3, 66, 36, 21); }
 
   // helicopters
   function helicopter(o, s, rot = 0) {
@@ -479,7 +479,7 @@
     d.g.dispose(); const all = p.concat(q); d.g = new T.BufferGeometry().setFromPoints(all); d.l.geometry = d.g; d.n = all.length;
     solid(d, new T.CylinderGeometry(1.2, 1.4, 24, 10), tx, Y + 12, tz); solid(d, new T.CylinderGeometry(3.6, 3, 3.5, 16), tx, Y + 25.75, tz); solid(d, new T.CylinderGeometry(2.4, 2.4, 3, 16), tx, Y + 29, tz); }
   // small curved office (Air Transport Scenario 2035+): four angled facade segments, five floors, roof sign
-  { const cx = 54, cz = 44, R0 = 16, segs = 4, h = 10, dep = 4, p = [], d = drawing([], 0xd6e4ff, .95, 'ats');
+  { const cx = 46, cz = -28, R0 = 16, segs = 4, h = 10, dep = 4, p = [], d = drawing([], 0xd6e4ff, .95, 'ats');
     for (let i = 0; i < segs; i++) { const a = -0.55 + i * 0.28, x = cx + Math.sin(a) * R0, z = cz - Math.cos(a) * R0, wseg = R0 * 0.29;
       const m = new T.Matrix4().makeRotationY(-a).setPosition(x, 0, z), pts = box(0, 0, wseg, dep, h); for (let f = 2; f < h; f += 2) pts.push(...rect(-wseg / 2, -dep / 2, wseg / 2, dep / 2, Y + f));
       for (let k = -1; k <= 1; k++) pts.push(V(k * wseg / 4, Y, dep / 2), V(k * wseg / 4, Y + h, dep / 2));
@@ -528,7 +528,7 @@
     for (const range of [[1, 4], [6, 9]]) for (let i = range[0]; i < range[1]; i++) { const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], o = 1.0; p.push(P(x0, y0, -o), P(x1, y1, -o), P(x0, y0, o), P(x1, y1, o), P(x0, y0, -o), P(x0, y0, o)); if (i === range[1] - 1) p.push(P(x1, y1, -o), P(x1, y1, o)); }
     d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
   // TUM main building clock tower, below the hyperloop garage
-  { const tx = -50, tz = 16, d = drawing([], 0xffffff, .95, 'tum'), p = [];
+  { const tx = -55, tz = 0, d = drawing([], 0xffffff, .95, 'tum'), p = [];
     p.push(...box(tx, tz, 13, 13, 5)); sBox(d, tx, tz, 13, 13, 5);
     for (let k = -5; k <= 5; k += 2) p.push(V(tx + k, Y + 4, tz + 6.5), V(tx + k + 1, Y + 5, tz + 6.5), V(tx + k + 1, Y + 4, tz + 6.5), V(tx + k, Y + 5, tz + 6.5));
     p.push(...box(tx, tz, 9, 9, 8, Y + 5)); sBox(d, tx, tz, 9, 9, 8, Y + 5);
@@ -541,10 +541,43 @@
       for (const sx of [-2.7, -0.9, 0.9, 2.7]) p.push(V(tx + sx - 0.4, Y + 15, tz + 4.22), V(tx + sx - 0.4, Y + 16.8, tz + 4.22), V(tx + sx + 0.4, Y + 15, tz + 4.22), V(tx + sx + 0.4, Y + 16.8, tz + 4.22), V(tx + sx - 0.4, Y + 16.8, tz + 4.22), V(tx + sx + 0.4, Y + 16.8, tz + 4.22), V(tx + sx - 0.4, Y + 15, tz + 4.22), V(tx + sx + 0.4, Y + 15, tz + 4.22)); }
     d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
   // TUfast garage with the electric race bike, next to the TUM tower
-  { const gx = -30, gz = 18, d = drawing([], 0xd6e4ff, .95, 'tufast'), p = garage(d, gx, gz, 13, 8, 5), o = V(gx, Y, gz + 0.5), mb = [], wr = 1.0;
+  { const gx = -31, gz = 4, d = drawing([], 0xd6e4ff, .95, 'tufast'), p = garage(d, gx, gz, 13, 8, 5), o = V(gx, Y, gz + 0.5), mb = [], wr = 1.0;
     mb.push(...ring(V(-2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(2.2, wr, 0), [wr, wr], 'z', 28), ...ring(V(-2.2, wr, 0), [0.6, 0.6], 'z', 20), ...ring(V(2.2, wr, 0), [0.55, 0.55], 'z', 20));
     mb.push(V(2.2, wr, 0), V(1.6, 2.8, 0), V(1.6, 2.8, 0), V(2.4, 3.4, 0), V(2.4, 3.4, 0), V(1.2, 3.5, 0), V(1.2, 3.5, 0), V(0.2, 2.9, 0), V(0.2, 2.9, 0), V(-1.0, 2.9, 0), V(-1.0, 2.9, 0), V(-1.6, 3.2, 0), V(-1.6, 3.2, 0), V(-2.9, 2.9, 0), V(-2.9, 2.9, 0), V(-2.4, 2.4, 0), V(-2.4, 2.4, 0), V(-0.6, 2.2, 0), V(1.6, 2.8, 0), V(1.4, 1.2, 0), V(1.4, 1.2, 0), V(-0.4, 1.0, 0), V(-0.4, 1.0, 0), V(-2.2, wr, 0), V(-0.4, 1.0, 0), V(-0.6, 2.2, 0));
     p.push(...mb.map(v => v.clone().add(o)), ...mb.map(v => v.clone().add(o).add(V(0, 0, 0.5))));
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // University of Twente: two brick wings with pitched roofs and the tall curved glass sail between them
+  { const cx = -44, cz = 22, d = drawing([], 0xd6e4ff, .95, 'twente'), p = [];
+    for (const sd of [-1, 1]) { const wx = cx + sd * 8.5, w = 12, dd = 8, h = 9;
+      p.push(...box(wx, cz, w, dd, h)); sBox(d, wx, cz, w, dd, h);
+      const r0 = Y + h, rr = r0 + 3; p.push(V(wx - w / 2, rr, cz), V(wx + w / 2, rr, cz), V(wx - w / 2, r0, cz + dd / 2), V(wx - w / 2, rr, cz), V(wx + w / 2, r0, cz + dd / 2), V(wx + w / 2, rr, cz), V(wx - w / 2, r0, cz - dd / 2), V(wx - w / 2, rr, cz), V(wx + w / 2, r0, cz - dd / 2), V(wx + w / 2, rr, cz));
+      const rg = new T.CylinderGeometry(dd / 2 * 1.06, dd / 2 * 1.06, w, 3, 1); rg.rotateZ(Math.PI / 2); rg.rotateX(Math.PI); const rm = solid(d, rg, wx, r0 + 1.4, cz); rm.scale.y = 1.4;
+      for (let f = 1; f < 4; f++) for (let k = -2; k <= 2; k++) p.push(...rect(wx + k * 2.2 - 0.5, cz + dd / 2 + 0.02, wx + k * 2.2 + 0.5, cz + dd / 2 + 0.02, Y + f * 2.4).slice(0, 2), V(wx + k * 2.2 - 0.5, Y + f * 2.4, cz + dd / 2 + 0.02), V(wx + k * 2.2 - 0.5, Y + f * 2.4 + 1.4, cz + dd / 2 + 0.02), V(wx + k * 2.2 + 0.5, Y + f * 2.4, cz + dd / 2 + 0.02), V(wx + k * 2.2 + 0.5, Y + f * 2.4 + 1.4, cz + dd / 2 + 0.02), V(wx + k * 2.2 - 0.5, Y + f * 2.4 + 1.4, cz + dd / 2 + 0.02), V(wx + k * 2.2 + 0.5, Y + f * 2.4 + 1.4, cz + dd / 2 + 0.02)); }
+    // the sail: front edge curves up and forward to a point, glazing ribs across it
+    const sf = t => V(cx + 0.6 * t * t, Y + t * 18, cz + 3.4 + 1.6 * Math.sin(t * Math.PI * 0.8)), sb = t => V(cx - 1.2 + 1.8 * t * t, Y + t * 15, cz - 2.5);
+    for (let k = 0; k < 12; k++) { const a = k / 12, b = (k + 1) / 12; p.push(sf(a), sf(b), sb(a), sb(b), sf(a).add(V(-2.2 * (1 - a), 0, 0)), sf(b).add(V(-2.2 * (1 - b), 0, 0))); if (k % 2 === 0) p.push(sf(a), sf(a).add(V(-2.2 * (1 - a), 0, 0))); }
+    p.push(sf(1), sb(1));
+    const sail = solid(d, new T.BoxGeometry(2.6, 16, 5.6), cx - 0.4, Y + 8, cz + 0.4);
+    // small satellite beside it (GIS and remote sensing)
+    const o = V(cx + 18, Y + 7, cz + 4);
+    p.push(V(o.x, Y, o.z), V(o.x, o.y - 1.2, o.z), V(o.x - 1, Y, o.z + 1), V(o.x, o.y - 1.2, o.z), V(o.x + 1, Y, o.z + 1), V(o.x, o.y - 1.2, o.z));
+    p.push(...ring(V(o.x, o.y + 0.6, o.z), [1, 1], 'y', 16), ...ring(V(o.x, o.y - 0.9, o.z), [1, 1], 'y', 16));
+    for (let k = 0; k < 4; k++) { const a = k / 4 * 6.283; p.push(V(o.x + Math.cos(a), o.y - 0.9, o.z + Math.sin(a)), V(o.x + Math.cos(a), o.y + 0.6, o.z + Math.sin(a))); }
+    for (const sd of [-1, 1]) { const x0 = o.x + sd * 1.3, x1 = o.x + sd * 5.5; p.push(V(o.x + sd, o.y, o.z), V(x0, o.y, o.z)); p.push(...rect(Math.min(x0, x1), o.z - 0.9, Math.max(x0, x1), o.z + 0.9, o.y)); for (let k = 1; k < 4; k++) { const x = x0 + (x1 - x0) * k / 4; p.push(V(x, o.y, o.z - 0.9), V(x, o.y, o.z + 0.9)); } }
+    p.push(...ring(V(o.x, o.y + 1.7, o.z + 0.4), [0.8, 0.8], 'z', 16), V(o.x, o.y + 0.6, o.z), V(o.x, o.y + 1.7, o.z + 0.4), V(o.x, o.y + 1.7, o.z + 0.4), V(o.x, o.y + 1.7, o.z + 1.3));
+    const bod = solid(d, new T.CylinderGeometry(1, 1, 1.5, 12), o.x, o.y - 0.15, o.z); const pan = solid(d, new T.BoxGeometry(11, 0.1, 1.8), o.x, o.y, o.z);
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
+  // United Nations: classical facade with a cornice and emblem, and an avenue of flagpoles in front
+  { const cx = 57, cz = 8, w = 22, dd = 8, h = 11, d = drawing([], 0xd6e4ff, .95, 'mun'), p = [];
+    p.push(...box(cx, cz, w, dd, h)); sBox(d, cx, cz, w, dd, h);
+    p.push(...box(cx, cz, w + 1, dd + 1, 0.8, Y + h)); sBox(d, cx, cz, w + 1, dd + 1, 0.8, Y + h);
+    const f = cz + dd / 2 + 0.03;
+    p.push(V(cx - w / 2, Y + 7.6, f), V(cx + w / 2, Y + 7.6, f), V(cx - w / 2, Y + 9.8, f), V(cx + w / 2, Y + 9.8, f));
+    p.push(...ring(V(cx, Y + 8.7, f), [0.85, 0.85], 'z', 24), V(cx - 0.85, Y + 8.7, f), V(cx + 0.85, Y + 8.7, f), V(cx, Y + 7.85, f), V(cx, Y + 9.55, f));
+    for (let k = 0; k < 6; k++) { const x0 = cx - 9 + k * 0.5, x1 = cx - 2 + k * 0.5; p.push(V(cx - 8.5 + k * 1.05, Y + 8.4, f), V(cx - 8.5 + k * 1.05, Y + 9.0, f), V(cx + 3.2 + k * 1.05, Y + 8.4, f), V(cx + 3.2 + k * 1.05, Y + 9.0, f)); }
+    for (const px of [-4, 4]) { p.push(V(cx + px - 1, Y, f), V(cx + px - 1, Y + 7.6, f), V(cx + px + 1, Y, f), V(cx + px + 1, Y + 7.6, f)); }
+    for (const wx of [-10, -7.5, -2, 0, 2, 7.5, 10]) for (const wy of [2.2, 4.8]) p.push(...[V(cx + wx - 0.6, Y + wy, f), V(cx + wx + 0.6, Y + wy, f), V(cx + wx + 0.6, Y + wy, f), V(cx + wx + 0.6, Y + wy + 1.6, f), V(cx + wx + 0.6, Y + wy + 1.6, f), V(cx + wx - 0.6, Y + wy + 1.6, f), V(cx + wx - 0.6, Y + wy + 1.6, f), V(cx + wx - 0.6, Y + wy, f)]);
+    for (const sd of [-1, 1]) for (let k = 0; k < 7; k++) { const x = cx + sd * (5.5 + k * 0.4), z = f + 2 + k * 2.6, ht = 7; p.push(V(x, Y, z), V(x, Y + ht, z), V(x, Y + ht - 0.3, z), V(x - sd * 1.6, Y + ht - 0.5, z), V(x - sd * 1.6, Y + ht - 0.5, z), V(x - sd * 1.6, Y + ht - 1.6, z), V(x - sd * 1.6, Y + ht - 1.6, z), V(x, Y + ht - 1.4, z)); }
     d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
   // mountains: three ranges one behind the other, each with its ridge line and spurs running down the slopes
   { const p = [], d = drawing([], 0xb8d0ff, .85, 'hobby');
@@ -629,12 +662,14 @@
     { id: 'uas', w: [38, Y + 1.7, 13], ph: 'a', href: '#p-cert', b: 'Unmanned Helicopter Certification', sh: 'UAS Certification', s: 'Independent Project', o: [0.6, 0.6] },
     { id: 'h2', w: [17, Y + 4.2, 17], ph: 'a', href: '#p-dlr', b: 'German Aerospace Center (DLR)', sh: 'DLR', s: 'Student Researcher · Sustainable Aviation Fuel', o: [-0.3, 0.9] },
     { id: 'airport', w: [76, Y + 8, -30], ph: 'a', href: '#p-airport', b: 'Airport Intelligence Platform', sh: 'Airport Challenge', s: 'Airport Innovation Challenge, Doha', o: [-0.3, -0.9] },
-    { id: 'ats', w: [52, Y + 11, 29], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.4, 0.8] },
+    { id: 'ats', w: [44, Y + 11, -44], ph: 'a', href: '#education', b: 'Air Transport Scenario 2035+', sh: 'Air Transport 2035+', s: 'With Airbus Operations · Accessibility Scenarios', o: [0.4, 0.8] },
     { id: 'ui', w: [UI.x, Y + 30, UI.z], ph: 'a', href: '#education', b: 'University of Indonesia', sh: 'UI', s: 'B.Eng. Mechanical Engineering · Most Outstanding Student #1', o: [0.4, -0.6] },
     { id: 'hyper', w: [-45, Y + 2.4, -23.5], ph: 'a', href: '#p-hyperloop', b: 'UI Hyperloop Team', sh: 'UI Hyperloop Team', s: 'Co-Team Lead', o: [-0.5, 0.7] },
     { id: 'wind', w: [-70, Y + 10, -36], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: 'Founder · Dual-Mode Wind and Solar Generator', o: [-0.4, -0.8] },
-    { id: 'tum', w: [-50, Y + 18.6, 16], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
-    { id: 'tufast', w: [-30, Y + 3, 18.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
+    { id: 'tum', w: [-55, Y + 18.6, 0], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
+    { id: 'tufast', w: [-31, Y + 3, 4.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
+    { id: 'twente', w: [-44, Y + 17, 24], ph: 'a', href: '#g-gis1', b: 'University of Twente', sh: 'Twente', s: 'Exchange Semester · Geo-Information Systems', o: [-0.6, 0.6] },
+    { id: 'mun', w: [57, Y + 11.4, 8], ph: 'a', href: '#g-mun', b: 'Indonesia Model United Nations', sh: 'Model UN', s: 'Secretary-General', o: [0.5, 0.7] },
     { id: 'hobby', w: [0, Y + 8, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, 0.2] }
   ];
   // keep only links that exist on the page; fall back to the projects section

@@ -133,6 +133,7 @@ header .hello.two{display:flex!important;flex-direction:column!important;align-i
 .proj:nth-of-type(even) figure{order:2}
 .proj[hidden]{display:none}
 .proj figure{margin:0;position:relative;border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 1px 2px rgba(12,23,48,.06),0 18px 48px -18px rgba(12,23,48,.28);aspect-ratio:16/10;border:1px solid var(--rule)}
+.proj figure.duo{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#0c1730}.proj figure.duo img{object-fit:cover}
 .proj figure img{width:100%;height:100%;object-fit:contain;transition:transform .7s cubic-bezier(.16,1,.3,1)}
 .proj:hover figure img{transform:scale(1.03)}
 .proj .where{font-size:14.5px;color:var(--mute);margin:0 0 10px}
@@ -346,7 +347,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 <section class="orgs" aria-label="Where I have worked and studied">
  <div class="wrap">
   <div class="row"><small>Worked at</small><figure class="lg airbus"><img src="img/logos/airbus.webp" alt="Airbus Defence and Space GmbH" loading="lazy"></figure><figure class="lg dlr"><img src="img/logos/dlr.webp" alt="German Aerospace Center (DLR)" loading="lazy"></figure><figure class="lg mubea"><img src="img/logos/mubea.webp" alt="Mubea Aerostructures GmbH" loading="lazy"></figure><figure class="lg pertamina"><img src="img/logos/pertamina.webp" alt="PT Pertamina Hulu Energi" loading="lazy"></figure></div>
-  <div class="row"><small>Studied at</small><figure class="lg tum"><img src="img/logos/tum.webp" alt="Technical University of Munich" loading="lazy"><figcaption>Aerospace Engineering</figcaption></figure><figure class="lg ui"><img src="img/logos/ui.webp" alt="University of Indonesia" loading="lazy"><figcaption>Mechanical Engineering</figcaption></figure><figure class="lg twente"><img src="img/logos/twente.webp" alt="University of Twente" loading="lazy"><figcaption>Geo-Information Systems</figcaption></figure></div>
+  <div class="row"><small>Studied at</small><figure class="lg tum"><img src="img/logos/tum.webp" alt="Technical University of Munich" loading="lazy"></figure><figure class="lg ui"><img src="img/logos/ui.webp" alt="University of Indonesia" loading="lazy"></figure><figure class="lg twente"><img src="img/logos/twente.webp" alt="University of Twente" loading="lazy"></figure></div>
  </div>
 </section>
 
@@ -370,7 +371,7 @@ footer small{display:block;color:#8197c9;margin-top:56px;font-size:13.5px}
 
 <section class="band gal-sec" id="more">
  <div class="wrap">
-  <div class="head"><div><h2>More from my portfolio</h2><p class="lede">CAD drawings, analysis and field work from university and internships. Click any picture to see it larger.</p></div></div>
+  <div class="head"><div><h2>More from My Portfolio</h2><p class="lede">CAD drawings, analysis, and field work from university and internships.<br>Click any picture to see it larger.</p></div></div>
   <div class="gal" id="gal"></div>
  </div>
 </section>
@@ -442,47 +443,47 @@ const P=[
   b:["Translated CS 25.1302 and 25.1321 guidance, Gestalt laws and Wickens' principles into 29 quantifiable, traceable acceptance criteria, with thresholds from two surveys (60 responses).","Built a Python computer vision pipeline (OpenCV, Tesseract) that detects display elements, scores them and proposes a revised display.","Validated it with 13 pilots and UAV operators."],
   g:["EASA CS-25","Human Factors","Requirements Engineering","Python","OpenCV"]},
  {t:"aero",img:"cert",alt:"Table of the Means of Compliance codes selected for each requirement",
-  h:"Certification Basis for a 650 kg Unmanned Helicopter",w:"Independent Project · Oct 2026",
+  h:"Certification Basis for a 650 kg Unmanned Helicopter",w:"Independent Project · October 2026",
   n:"MC0–MC9",r:"Means of Compliance mapped to every applicable requirement",
   b:["Compared SC Light-UAS Medium Risk, High Risk and CS-27 for a SAIL IV unmanned helicopter and justified the deviation from the 600 kg limit.","Mapped crew interface, C2 link and flight requirements to an evidence package for the Design Verification Programme."],
   g:["EASA","SORA","SC Light-UAS","Compliance"]},
  {t:"mech aero",img:"fork",alt:"CATIA V5 render of the machined front fork foot for an electric racing motorbike",
-  h:"Front fork foot for an electric racing motorbike",w:"TUfast Moto Electric, MotoStudent 2025 · 2024 to 2025",
+  h:"Front Fork Foot for an Electric Racing Motorbike",w:"TUfast Moto Electric · October 2024 to September 2025",
   n:"Concept → part",r:"owned from topology optimisation to the machined component",
   b:["Turned topology optimisation output into a machinable CATIA V5 design and verified it in ANSYS against the load cases before release.","Wrote a Python check of chain and sprocket strength when the dynamic simulation in Altair Inspire did not converge."],
-  g:["CATIA V5","ANSYS","Topology optimisation","DFMA"]},
- {t:"data",img:"dlr",alt:"Hourly energy plots for concentrated solar power and storage, with resulting plant sizes and hydrogen costs for two countries",
-  h:"Solar fuel pathway model for sustainable aviation fuel",w:"German Aerospace Center (DLR) · 2026",
+  g:["CATIA V5","ANSYS","Topology Optimisation","Chain Simulation","DFMA"]},
+ {t:"data",img:"dlr",alt:"System schematic: solar, wind and storage in the MENA region feed electrolysis and a Fischer-Tropsch plant, with fuel shipped to EU airport hubs",
+  h:"Renewable Energy Pathway Model for Sustainable Aviation Fuel",w:"German Aerospace Center (DLR) · January to July 2026",
   n:"5 h → <5 min",r:"solve time after I reformulated the storage equations",
   b:["Built a concentrating solar power and thermal storage model in Python and Pyomo and integrated it into DLR's optimisation tool at 8,760-hour resolution.","Ran 12 techno-economic and life cycle scenarios across six locations; three sites came in below the EU e-fuel reference of €7.70/kg."],
-  g:["Pyomo","HiGHS","LCA","Techno-economics"]},
- {t:"aero mech",img:"dbf",alt:"Holding the assembled UAV on the test field next to output from the aerodynamic performance script",
-  h:"Design, build and fly a UAV",w:"TUM practical module · 2024 to 2025",
+  g:["Pyomo","HiGHS","LCA","Techno-Economics"]},
+ {t:"aero mech",img:"dbf",alt:"Our green UAV in flight, with an airliner passing overhead",
+  h:"Design, Build, and Fly a UAV",w:"TUM Practical Module · October 2024 to March 2025",
   n:"30",r:"aerofoil and wing cases evaluated in XFLR5 before the airframe was built",
   b:["Wrote the Python aerodynamic performance script whose results fed the structures team.","Defined the data exchange between sub-teams, assembled the airframe and ran pre-flight checks in two flight test campaigns."],
-  g:["Aerodynamics","XFLR5","Flight test","Python"]},
- {t:"mech lead",img:"hyperloop",alt:"Renders of the hyperloop pod shell from top, side, front and an open view showing the battery casing",
-  h:"Indonesia's first student hyperloop pod",w:"Co-team lead of 30 · University of Indonesia · 2022 to 2023",
+  g:["Aerodynamics","XFLR5","Flight Test","Python"]},
+ {t:"mech lead",img:"hyperloop",alt:"Final hyperloop pod design from the top, side, front and back",
+  h:"Indonesia's First Student Hyperloop Design",w:"Co-Team Lead · University of Indonesia Hyperloop Team · September 2022 to August 2023",
   n:"30",r:"team members co-led across chassis, levitation and brakes",
   b:["Derived work packages and requirements from the competition rules, delivered the braking trade study and coordinated chassis and levitation interfaces.","Built the battery thermal casing and secured 4 sponsors and 3 partners."],
-  g:["Systems engineering","CFD","Team lead"]},
- {t:"data",img:"airport",alt:"Platform overview: data sources feed sensor fusion, prediction and delivery stages",
-  h:"Airport passenger flow forecasting",w:"Airport innovation challenge, Doha · 2026",
+  g:["Systems Engineering","CFD","Team Lead"]},
+ {t:"data",img:"airport",alt:"Zone schema of the terminals, halls and passenger flows for departure, arrival and transit",
+  h:"Airport Passenger Flow Forecasting",w:"Airport Innovation Challenge, Doha · 2026",
   n:"<66 ms",r:"response time of the fast XGBoost fallback model",
   b:["Fused simulated flight, Wi-Fi, people-counter and camera data with a Kalman filter and 74 engineered features.","Paired an attention-based graph model with the fallback, validated against 8 baselines and served through FastAPI."],
-  g:["Machine learning","XGBoost","FastAPI"]},
- {t:"aero lead",img:"sisal",alt:"The winning team at Safran headquarters in Paris and at the presentation in Jakarta",
-  h:"Sisal-fibre composite for cabin parts",w:"Winner, Safran \"Make Your Flight Sustainable Challenge\" · Paris 2023",
+  g:["Machine Learning","XGBoost","FastAPI"]},
+ {t:"aero lead",img:"sisal",img2:"sisal2",alt:"The winning team with the banner at Safran in Paris",alt2:"The team with Boeing Indonesia after the presentation",
+  h:"Sisal-Fibre Composite for Cabin Parts",w:"Winner, Safran \"Make Your Flight Sustainable Challenge\" · Paris 2023",
   n:"−40%",r:"emissions, and about 70% lower cost, than carbon fibre for seat parts",
   b:["Backed the concept with strength tests, thermal properties and a life cycle assessment.","Presented it to Boeing Indonesia's Country Manager."],
   g:["Cabin","Materials","LCA"]},
  {t:"mech lead",img:"wind",alt:"Autodesk Inventor stress analysis of the small wind turbine design",
-  h:"Small wind turbine, from thesis to start-up",w:"Bachelor's thesis and incubator start-up · University of Indonesia · 2022 to 2023",
+  h:"Hybrid Wind Turbine, from Thesis to Start-Up",w:"Bachelor's Thesis and Incubator Start-Up · University of Indonesia · 2022 to 2023",
   n:"€20,000",r:"raised through 3 grants and 3 industry partners",
   b:["Mapped wind suitability across Indonesia, then designed the turbine with CFD in ANSYS and structural analysis in Autodesk Inventor.","Built a prototype with a 2.5 m/s start-up wind speed and won 13 awards at 3 international exhibitions."],
   g:["Autodesk Inventor","CFD","Founder"]}
 ];
-document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id="p-${p.img}" data-t="${p.t}"><figure><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async"></figure><div><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div></article>`).join('');
+document.getElementById('projects').innerHTML=P.map(p=>`<article class="proj" id="p-${p.img}" data-t="${p.t}"><figure${p.img2?' class="duo"':''}><img src="img/${p.img}.webp" alt="${p.alt}" loading="lazy" decoding="async">${p.img2?`<img src="img/${p.img2}.webp" alt="${p.alt2}" loading="lazy" decoding="async">`:''}</figure><div><p class="where">${p.w}</p><h3>${p.h}</h3><div class="res"><strong>${p.n}</strong><span>${p.r}</span></div><ul>${p.b.map(x=>`<li>${x}</li>`).join('')}</ul><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div></div></article>`).join('');
 
 const J=[
  ["Jan to Jul 2026","Student Researcher","German Aerospace Center (DLR)","Modelled a solar fuel pathway for sustainable aviation fuel in Python and Pyomo, cut solve time from an aborted five-hour run to under five minutes, and ran techno-economic and life cycle assessments across six locations.",7],
@@ -504,25 +505,25 @@ document.getElementById('sk').innerHTML=S.map(s=>`<div class="sk"><h3>${s[0]}</h
 
 
 const G=[
- ["CAD and design",[
-  ["knife","Swiss pocket knife","Design, strength analysis and manufacturability report, with the exploded assembly of every part."],
-  ["shelf","Design project: technical drawings","Part and assembly drawings with the 3D model, prepared to drawing standards."],
-  ["cage","Autonomous smart chicken cage","Automatic feeding, temperature control and waste system, with an Arduino Uno controller and thermal simulation."],
-  ["coffee","Coffee machine for production","Manufacturing process per part, bill of materials, supply chain, cost engineering and quality assurance."],
-  ["chain","Chain drive for the TUfast racing bike","Chain and sprockets modelled from sketch and simulated in Altair Inspire, then checked in Python."],
-  ["plumbing","Plumbing installation survey","On-site measurement of a building's plumbing, drawn up as a hand-made mechanical drawing."]]],
- ["Analysis and research",[
-  ["redesign","Automatic cockpit display redesign","The thesis tool's redesign step, raising a display's rule compliance to 87.2%."],
-  ["windmap","Wind turbine siting maps for Indonesia","Bachelor's thesis: multi-criteria suitability maps for horizontal and vertical axis turbines."],
-  ["cfd","Turbine CFD and solar siting","Pressure and velocity around the proposed turbine in ANSYS, next to a solar suitability map."],
-  ["soap","Engine oil analysis at Pertamina","Three years of spectrometric oil analysis trends used to propose a condition-based maintenance interval."],
-  ["gis1","Urban GIS mapping, University of Twente","Walkability and land cover maps built in QGIS and ArcGIS."],
-  ["gis2","Satellite image classification","Random forest land cover classification of Mumbai from satellite imagery."]]],
- ["Beyond the desk",[
-  ["aviation","Entrepreneurship, flight simulator and airport visit","TUM: a business idea taken to prototype, simulator take-off and landing, and airport operations."],
+ ["CAD and Design",[
+  ["knife","Swiss Pocket Knife","Design, strength analysis, and manufacturability report, with the exploded assembly of every part."],
+  ["shelf","Design Project: Technical Drawings","Part and assembly drawings with the 3D model, prepared to drawing standards."],
+  ["cage","Autonomous Smart Chicken Cage","Automatic feeding, temperature control and waste system, with an Arduino Uno controller and thermal simulation."],
+  ["coffee","Coffee Machine for Production","Manufacturing process per part, bill of materials, supply chain, cost engineering and quality assurance."],
+  ["chain","Chain Drive for the TUfast Racing Bike","Chain and sprockets modelled from sketch and simulated in Altair Inspire, then checked in Python."],
+  ["plumbing","Plumbing Installation Survey","On-site measurement of a building's plumbing, drawn up as a hand-made mechanical drawing."]]],
+ ["Analysis and Research",[
+  ["redesign","Automatic Cockpit Display Redesign","The thesis tool's redesign step, raising a display's rule compliance to 87.2%."],
+  ["windmap","Wind Turbine Siting Maps for Indonesia","Bachelor's thesis: multi-criteria suitability maps for horizontal and vertical axis turbines."],
+  ["cfd","Turbine CFD and Solar Siting","Pressure and velocity around the proposed turbine in ANSYS, next to a solar suitability map."],
+  ["soap","Engine Oil Analysis at Pertamina","Three years of spectrometric oil analysis trends used to propose a condition-based maintenance interval."],
+  ["gis1","Urban GIS Mapping, University of Twente","Walkability and land cover maps built in QGIS and ArcGIS."],
+  ["gis2","Satellite Image Classification","Random forest land cover classification of Mumbai from satellite imagery."]]],
+ ["Beyond the Desk",[
+  ["aviation","Entrepreneurship, Flight Simulator, and Airport Visit","TUM: a business idea taken to prototype, simulator take-off and landing, and airport operations."],
   ["mun","Indonesia Model United Nations","As Secretary-General, ran a 350-participant international conference."]]]
 ];
-document.getElementById('gal').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="gg">${g[1].map(i=>`<button class="gi" type="button" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
+document.getElementById('gal').innerHTML=G.map(g=>`<h3>${g[0]}</h3><div class="gg">${g[1].map(i=>`<button class="gi" type="button" id="g-${i[0]}" data-i="${i[0]}"><span class="ph"><img src="img/${i[0]}.webp" alt="${i[1]}" loading="lazy" decoding="async"></span><b>${i[1]}</b><small>${i[2]}</small></button>`).join('')}</div>`).join('');
 const lb=document.getElementById('lb'),lbi=document.getElementById('lb-img'),lbc=document.getElementById('lb-cap');
 document.getElementById('gal').addEventListener('click',e=>{const b=e.target.closest('.gi');if(!b)return;const im=b.querySelector('img');lbi.src=im.src;lbi.alt=im.alt;lbc.textContent=b.querySelector('b').textContent+'. '+b.querySelector('small').textContent;if(lb.showModal)lb.showModal();else lb.setAttribute('open','')});
 document.getElementById('lb-x').addEventListener('click',()=>lb.close());
