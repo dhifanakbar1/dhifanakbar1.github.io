@@ -408,6 +408,8 @@ details.spec.hl summary .sn::after{content:" ●";color:var(--acc)}
 .bp-stub .qr{width:100%;max-width:170px;height:auto;background:#fff;padding:10px;border-radius:8px}
 .bp-stub p{margin:0;font:600 13px Inter,sans-serif;color:#0a1b46}
 @media(max-width:760px){.bp{grid-template-columns:1fr}.bp::before,.bp::after{display:none}.bp-main{padding:22px 20px}.bp-stub{border-left:0;border-top:2px dashed rgba(10,27,70,.25);flex-direction:row;padding:18px 20px;text-align:left}.bp-stub .qr{max-width:120px}.bp-f{grid-template-columns:1fr 1fr}}
+nav .lsw{display:inline-flex;align-items:center;justify-content:center;padding:0;line-height:1;font:600 13.5px Inter,sans-serif;min-width:40px;height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer;margin-right:-8px}nav .lsw:hover{border-color:#fff}
+html[lang=de] header .role.lines span{white-space:normal}
 </style>
 </head>
 <body>
@@ -416,6 +418,7 @@ details.spec.hl summary .sn::after{content:" ●";color:var(--acc)}
  <div class="wrap">
   <a class="me" href="#top">Dhifan Kemal Akbar</a>
   <div class="links"><a href="#work">Projects</a><a href="#more">CAD and More</a><a href="#experience">Experience</a><a href="#skills">Skills</a><a href="#education">Education</a><a href="#cv" data-cv>CV</a></div>
+  <button class="lsw" id="lang" type="button" aria-label="Auf Deutsch umschalten">DE</button>
   <a class="cta" href="#contact">Contact</a>
  </div>
 </nav>
@@ -759,6 +762,7 @@ addEventListener('scroll',onScroll,{passive:true});onScroll();
 <script src="js/gsap.min.js"></script>
 <script src="js/ScrollTrigger.min.js"></script>
 <script src="js/intro.js"></script>
+<script src="js/i18n.js"></script>
 <script data-goatcounter="https://dhifanakbar.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <button id="music" type="button" aria-pressed="false" title="The Sound of Indonesia, &quot;Tanah Airku&quot; by Addie MS"><i aria-hidden="true"><b></b><b></b><b></b></i><span>Music: off</span></button>
 <script src="js/music.js"></script>
