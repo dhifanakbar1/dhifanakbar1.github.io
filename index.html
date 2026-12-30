@@ -28,7 +28,7 @@
 <link rel="image_src" href="https://dhifanakbar1.github.io/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Inter:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --sky:#0a1b46;--sky2:#06102c;--acc:#ff6a13;
@@ -212,13 +212,12 @@ dialog#lb .in{position:relative;padding-top:48px}
 #photo{position:absolute;inset:0;z-index:2;background:#06102c;overflow:hidden}
 #photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;will-change:transform}
 #photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,16,44,.85) 0%,rgba(6,16,44,.35) 50%,rgba(6,16,44,0) 75%),linear-gradient(0deg,rgba(6,16,44,.7),rgba(6,16,44,0) 45%);opacity:var(--b0,1)}
-#fids{position:absolute;left:0;top:0;width:1600px;height:600px;transform-origin:0 0;z-index:2;pointer-events:none;visibility:hidden;opacity:0;box-sizing:border-box;padding:26px 34px;background:linear-gradient(#2a3a4c,#1b2735);border:10px solid #0f1620;color:#fff;font-family:Inter,Arial,sans-serif;backface-visibility:hidden}
-#fids .hd{display:flex;gap:26px;align-items:center}#fids .pic{width:100px;height:100px;background:#f4c20d;display:grid;place-items:center}#fids .pic svg{width:76px;fill:#1b2735}
-#fids .hd b{display:block;font:700 64px/1 Inter,Arial,sans-serif}#fids .hd em{display:block;font:700 40px/1.3 Inter,Arial,sans-serif;color:#f4c20d;font-style:normal}
-#fids .ch{display:grid;grid-template-columns:351px 702px auto;column-gap:40px;margin:24px 0 18px;font:600 26px Inter,Arial,sans-serif}#fids .ch em{color:#f4c20d;font-style:normal;margin-left:10px}
-#fids .rw{display:grid;grid-template-columns:351px 702px auto;column-gap:40px;margin-bottom:28px}#fids .cl{display:flex;gap:3px}
-#fids .cl i{width:24px;flex:none;height:80px;background:linear-gradient(#171d25 50%,#0b0f14 50%);font:700 38px/80px ui-monospace,Menlo,Consolas,"Courier New",monospace;color:#f4c20d;text-align:center;font-style:normal;position:relative}
-#fids .cl i::after{content:"";position:absolute;left:0;right:0;top:39px;height:2px;background:#000}
+#fids{position:absolute;left:0;top:0;width:1800px;height:600px;transform-origin:0 0;z-index:2;pointer-events:none;visibility:hidden;opacity:0;box-sizing:border-box;padding:22px 36px;background:#0d0f12;border:12px solid #1c1f24;box-shadow:inset 0 0 0 2px #000;color:#fff;font-family:Inter,Arial,sans-serif}
+#fids .hd{display:flex;gap:24px;align-items:center;height:96px;border-bottom:2px solid #2a2e35}#fids .pic{width:84px;height:72px;border:3px solid #fff;display:grid;place-items:center}#fids .pic svg{width:58px;fill:#fff}
+#fids .hd b{font:700 68px/1 Inter,Arial,sans-serif;letter-spacing:.01em}
+#fids .ch{display:grid;grid-template-columns:416px 832px auto;column-gap:20px;margin:14px 0 14px;font:600 24px/1.15 Inter,Arial,sans-serif;color:#fff}#fids .ch em{display:block;font-style:normal;color:#cfd3d8;font-weight:500}
+#fids .rw{display:grid;grid-template-columns:416px 832px auto;column-gap:20px;margin-bottom:16px}#fids .cl{display:flex;gap:3px}
+#fids .cl i{width:29px;flex:none;height:84px;background:linear-gradient(#24272c 0,#1a1c20 49%,#050506 49%,#050506 51%,#17191d 51%,#101215 100%);border-radius:2px;font:600 54px/86px 'Barlow Condensed','Arial Narrow',sans-serif;color:#f6e7b0;text-align:center;font-style:normal;text-transform:uppercase}
 #wires{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none}
 #wires line{stroke:#ff8a45;stroke-width:1.2}
 #tags{position:absolute;inset:0;z-index:4;pointer-events:none}

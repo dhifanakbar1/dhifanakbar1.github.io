@@ -605,18 +605,18 @@
   const fids = document.createElement('div'); fids.id = 'fids'; fids.setAttribute('aria-label', 'Information board');
   { const rows = [['BASED IN', 'STUTTGART, GERMANY', 'ON SCHEDULE'], ['RELOCATION', 'GERMANY, UK, AND EUROPE', 'BOARDING'], ['RIGHT TO WORK', 'GERMANY, UK, AND INDONESIA', 'CHECKED IN']], n = [13, 26, 12];
     const cells = (t, k) => '<span class="cl">' + Array.from({ length: k }, (_, i) => `<i>${(t[i] || ' ').replace(' ', '&nbsp;')}</i>`).join('') + '</span>';
-    fids.innerHTML = `<div class="hd"><span class="pic"><svg viewBox="0 0 24 24"><path d="M3 17.5h18v1.6H3zM4.2 14.6l1-.6 2.3 1 3.2-1.9-4.6-4.3 1.5-.9 6.6 3 3.8-2.2c.9-.5 2-.3 2.4.4.4.7 0 1.6-.9 2.1L7.8 17.1z"/></svg></span><span><b>Information</b><em>STR · Stuttgart Airport</em></span></div>`
-      + `<div class="ch"><span>Category <em>Kategorie</em></span><span>Detail <em>Angabe</em></span><span>Remarks <em>Bemerkung</em></span></div>`
+    fids.innerHTML = `<div class="hd"><span class="pic"><svg viewBox="0 0 24 24"><path d="M2.5 19h19v1.4h-19zM3.6 15.2l1.1-.7 2.4 1.1 3.4-2-4.8-4.5 1.6-1 6.9 3.2 4-2.3c1-.6 2.1-.4 2.5.4.4.7 0 1.7-1 2.2L7.4 17.9z"/></svg></span><b>Information</b></div>`
+      + `<div class="ch"><span><em>Kategorie</em>Category</span><span><em>Angabe</em>Detail</span><span><em>Bemerkung</em>Remarks</span></div>`
       + rows.map(r => `<div class="rw">${r.map((t, j) => cells(t, n[j])).join('')}</div>`).join(''); }
   cv.after(fids);
-  const FW = 1600, FH = 600, corners = [V(-30, 11.25, 0), V(30, 11.25, 0), V(30, -11.25, 0), V(-30, -11.25, 0)];
+  const FW = 1800, FH = 600, corners = [V(-32, 10.67, 0), V(32, 10.67, 0), V(32, -10.67, 0), V(-32, -10.67, 0)];
   function placeBoard(op) {
     fids.style.opacity = op; fids.style.visibility = op < 0.01 ? 'hidden' : 'visible'; if (op < 0.01) return;
     board.updateMatrixWorld(); const q = corners.map(c => { const v = c.clone().applyMatrix4(board.matrixWorld).project(cam); return [(v.x + 1) / 2 * W, (1 - v.y) / 2 * H]; });
-    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, dx1 = x1 - x2, dx2 = x3 - x2, dx3 = x0 - x1 + x2 - x3, dy1 = y1 - y2, dy2 = y3 - y2, dy3 = y0 - y1 + y2 - y3, den = dx1 * dy2 - dx2 * dy1;
-    const g = (dx3 * dy2 - dx2 * dy3) / den, h = (dx1 * dy3 - dx3 * dy1) / den;
-    const a = x1 - x0 + g * x1, b = x3 - x0 + h * x3, d = y1 - y0 + g * y1, e = y3 - y0 + h * y3;
-    fids.style.transform = `matrix3d(${a / FW},${d / FW},0,${g / FW},${b / FH},${e / FH},0,${h / FH},0,0,1,0,${x0},${y0},0,1)`;
+    const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q;
+    const ax = ((x1 - x0) + (x2 - x3)) / 2 / FW, ay = ((y1 - y0) + (y2 - y3)) / 2 / FW, bx = ((x3 - x0) + (x2 - x1)) / 2 / FH, by = ((y3 - y0) + (y2 - y1)) / 2 / FH;
+    const cx = (x0 + x1 + x2 + x3) / 4, cy = (y0 + y1 + y2 + y3) / 4;
+    fids.style.transform = `matrix(${ax},${ay},${bx},${by},${cx - ax * FW / 2 - bx * FH / 2},${cy - ay * FW / 2 - by * FH / 2})`;
   }
 
   /* ---------- labels ---------- */
@@ -685,7 +685,11 @@
 
   let pending = false;
   function apply() { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; update(); }); } }
+  let sharp = false, settleT = 0, lastKey = '';
+  const sharpen = () => { sharp = true; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); render(); };
   function update() {
+    const key = [S.zoom, S.photo, S.cam, S.blue, S.shrink, S.air, S.boards].map(v => v.toFixed(4)).join();
+    if (key !== lastKey) { lastKey = key; if (sharp) { sharp = false; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } clearTimeout(settleT); settleT = setTimeout(sharpen, 220); }
     const b = ease(S.blue);
     cpos.getPoint(S.cam, cam.position); clook.getPoint(S.cam, la);
     if (portrait) { const back = la.clone().sub(cam.position).multiplyScalar(-0.35 * seg(S.cam, 0.35, 1)); cam.position.add(back); }
@@ -728,7 +732,7 @@
   function render() {
     placeBoard(ease(S.boards));
     const now = performance.now(), dt = now - lastR; lastR = now;
-    if (dt < 100) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
+    if (dt < 100 && !sharp) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
     if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
     R.render(scene, cam);
     const showP = seg(S.blue, 0.55, 0.9), showA = seg(S.air, 0.7, 1), compact = portrait || S.shrink > 0.5;
