@@ -138,9 +138,9 @@
   flat(600, 0.25, yellow, 0, -80, 0.03);
   // apron markings: lead-in line, stop bars with aircraft types, stand number, red safety lines
   flat(0.25, 42, yellow, 0, 5, 0.03); flat(0.25, 2, yellow, 0, -9, 0.03);
-  [[-7.3, 3.2], [-6.3, 2], [-5.4, 2]].forEach(([z, wd]) => flat(wd, 0.22, yellow, 1.6 + wd / 2, z, 0.035));
+  [[-5.3, 3.2], [-7.0, 2], [-8.0, 2]].forEach(([z, wd]) => flat(wd, 0.22, yellow, 1.6 + wd / 2, z, 0.035));
   const decal = (txt, x, z, w, d, col, rot = 0) => { const tex = canvasTex(512, 256, (c, W, H) => { c.fillStyle = col; c.font = '800 150px Archivo, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, W / 2, H / 2 + 8); }); const m = realMesh(new T.PlaneGeometry(w, d), new T.MeshStandardMaterial({ map: tex, transparent: true, roughness: .8, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.rotation.z = rot; m.position.set(x, GROUND_Y + 0.04, z); real.add(m); };
-  decal('A380', 5.6, -7.3, 2.2, 1.1, '#f0b51e'); decal('B777', 4.3, -6.3, 1.6, 0.8, '#f0b51e'); decal('A350', 4.3, -5.4, 1.6, 0.8, '#f0b51e');
+  decal('A380', 5.6, -5.3, 2.2, 1.1, '#f0b51e'); decal('B777', 4.3, -7.0, 1.6, 0.8, '#f0b51e'); decal('A350', 4.3, -8.0, 1.6, 0.8, '#f0b51e');
   decal('212', 0, 14, 5, 2.5, '#f0b51e', Math.PI);
   [-11.5, 11.5].forEach(x => flat(0.18, 30, red, x, 2, 0.03)); flat(23, 0.18, red, 0, -13, 0.03);
   // apron floodlight masts
@@ -249,9 +249,6 @@
     x.strokeStyle = '#a9b0b7'; x.lineWidth = 2;
     [0.2, 0.33, 0.47, 0.6, 0.71].forEach(v => [0.236, 0.764].forEach(u => x.strokeRect(u * W - 9, (1 - v) * H - 10, 18, 16)));
     [0.24, 0.5, 0.68].forEach(v => [0.336, 0.664].forEach(u => x.strokeRect(u * W - 8, (1 - v) * H - 9, 16, 14)));
-    x.fillStyle = '#121820';
-    [[0.392, 0.462], [0.538, 0.608]].forEach(([a, b]) => { x.beginPath(); x.moveTo(a * W, (1 - 0.06) * H); x.lineTo(b * W, (1 - 0.06) * H); x.lineTo(b * W - 7, (1 - 0.079) * H); x.lineTo(a * W + 7, (1 - 0.079) * H); x.fill(); });
-    x.fillRect(0.466 * W, (1 - 0.075) * H, 0.068 * W, 0.013 * H);
     // navy rear fuselage sweeping up from the belly to the fin, as on the current livery
     x.fillStyle = '#0b1f52'; x.beginPath(); x.moveTo(0, 0);
     for (let k = 0; k <= 64; k++) { const u = k / 64, d = Math.min(u, 1 - u) / 0.5, v = 0.77 + 0.12 * d; x.lineTo(u * W, (1 - v) * H); }
@@ -266,18 +263,26 @@
     else r = RAD * (1 - Math.pow((u - 0.7) / 0.3, 1.6)) * 0.9 + 0.08;
     prof.push(new T.Vector2(Math.max(r, 0.002), u * L - L / 2));
   }
+  // the A380 nose droops: its tip sits well below the fuselage axis, so the crown slopes down to it
+  const DROOP = 0.3 * RAD * YS, droop = z => { const u = (z + L / 2) / L; return u < 0.24 ? DROOP * (1 - u / 0.24) ** 2 : 0; };
   // three fuselage sections so the blueprint can highlight cockpit, cabin and tail separately
   const fsec = (i0, i1, grp) => {
     const g = new T.LatheGeometry(prof.slice(i0, i1 + 1), 56);
     const uv = g.attributes.uv; for (let k = 0; k < uv.count; k++) uv.setY(k, (i0 + uv.getY(k) * (i1 - i0)) / 72);
+    const pos = g.attributes.position; for (let k = 0; k < pos.count; k++) pos.setZ(k, pos.getZ(k) + droop(pos.getY(k)) / YS);
+    g.computeVertexNormals();
     const m = part(g, '#ffffff', { map: ftex, side: T.FrontSide, rough: .28, thr: 35, grp });
+    // drop the outline rings where one section meets the next, so the drawing reads as one fuselage
+    { const e = m.children[0], a = e.geometry.attributes.position.array, keep = [], cut = [prof[i0].y, prof[i1].y].filter(y => Math.abs(Math.abs(y) - L / 2) > 1e-3);
+      for (let k = 0; k < a.length; k += 6) { if (cut.some(y => Math.abs(a[k + 1] - y) < 1e-4 && Math.abs(a[k + 4] - y) < 1e-4)) continue; keep.push(a[k], a[k + 1], a[k + 2], a[k + 3], a[k + 4], a[k + 5]); }
+      e.geometry.setAttribute('position', new T.Float32BufferAttribute(keep, 3)); }
     m.rotation.x = Math.PI / 2; m.scale.set(1, 1, YS); ac.add(m); return m;
   };
   const nose = fsec(0, 10, 'cockpit'), cabin = fsec(10, 52, 'cabin'), tail = fsec(52, 72, 'tail');
   { const f = part(new T.SphereGeometry(1, 28, 14), '#e9ecef', { rough: .35, thr: 60, grp: 'cabin' }); f.scale.set(1.0, 0.45, 3.6); f.position.set(0, -0.62, 0.2); ac.add(f); }
   // windows and doors drawn on the skin (blueprint only)
   { const p = [], radAt = z => { const u = (z + L / 2) / L; let r; if (u < 0.13) r = RAD * Math.pow(Math.sin((u / 0.13) * Math.PI / 2), 0.6); else if (u < 0.7) r = RAD; else r = RAD * (1 - Math.pow((u - 0.7) / 0.3, 1.6)) * 0.9 + 0.08; return r; };
-    const on = (z, a, k = 1.004) => { const r = radAt(z) * k; return V(Math.sin(a) * r, Math.cos(a) * r * YS, z); };
+    const on = (z, a, k = 1.004) => { const r = radAt(z) * k; return V(Math.sin(a) * r, Math.cos(a) * r * YS - droop(z), z); };
     const sq = (z, a, dz, da) => { const c = [on(z - dz, a - da), on(z + dz, a - da), on(z + dz, a + da), on(z - dz, a + da)]; for (let q = 0; q < 4; q++) p.push(c[q], c[(q + 1) % 4]); };
     for (const sd of [1, -1]) {
       for (let z = -5.0; z < 3.5; z += 0.17) sq(z, sd * 1.68, 0.035, sd * 0.04);       // main deck windows
@@ -286,7 +291,26 @@
       [-3.75, 0.15, 3.05].forEach(z => sq(z, sd * 1.06, 0.09, sd * 0.13));           // upper deck doors
     }
     // cockpit windows: two windscreen panels plus two side windows each side, just above the nose
-    for (const sd of [1, -1]) { sq(-6.42, sd * 0.2, 0.07, sd * 0.17); sq(-6.27, sd * 0.56, 0.08, sd * 0.16); sq(-6.1, sd * 0.86, 0.07, sd * 0.12); sq(-5.95, sd * 1.08, 0.05, sd * 0.09); }
+    { const hAt = (z, a) => Math.cos(a) * radAt(z) * YS - droop(z);
+      const zAt = (a, h) => { let lo = -L / 2, hi = -3.5; if (hAt(hi, a) < h) return null; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (hAt(m, a) < h) lo = m; else hi = m; } return hi; };
+      const pt = (a, h) => { const z = zAt(a, h); return z === null ? null : on(z, a, 1.006); };
+      // six panes: two windscreens, then two side windows each side, the band sloping down towards the sides
+      const edges = [0, 0.36, 0.7, 0.98], win = [];
+      for (const sd of [1, -1]) for (let i = 0; i < 3; i++) {
+        const a0 = sd * (edges[i] + 0.02), a1 = sd * (edges[i + 1] - 0.02), n = 5;
+        const ht = a => 0.2 - 0.07 * Math.abs(a), hb = a => 0.075 - 0.06 * Math.abs(a);
+        const T0 = [], B0 = []; for (let k = 0; k <= n; k++) { const a = a0 + (a1 - a0) * k / n; T0.push(pt(a, ht(a))); B0.push(pt(a, hb(a))); }
+        if (T0.some(v => !v) || B0.some(v => !v)) continue;
+        for (let k = 0; k < n; k++) p.push(T0[k], T0[k + 1], B0[k], B0[k + 1]);
+        for (const [a, T1, B1] of [[a0, T0[0], B0[0]], [a1, T0[n], B0[n]]]) { const m = pt(a, (ht(a) + hb(a)) / 2); p.push(B1, m, m, T1); }
+        win.push([T0, B0]);
+      }
+      // dark glass for the realistic view, sitting just proud of the skin
+      { const pos = [];
+        win.forEach(([T0, B0]) => { for (let k = 0; k < T0.length - 1; k++) { const q = [B0[k], B0[k + 1], T0[k + 1], T0[k]].map(v => v.clone().multiply(V(1.004, 1, 1))); pos.push(...q[0].toArray(), ...q[1].toArray(), ...q[2].toArray(), ...q[0].toArray(), ...q[2].toArray(), ...q[3].toArray()); } });
+        const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.computeVertexNormals();
+        const glass = realMesh(g, new T.MeshStandardMaterial({ color: lin('#141b24'), roughness: .15, metalness: .4, side: T.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })); ac.add(glass); }
+      }
     lines(p, 0.75, ac); }
 
   function planform(pts, th, bev) {
@@ -522,10 +546,20 @@
     mb.push(V(2.2, wr, 0), V(1.6, 2.8, 0), V(1.6, 2.8, 0), V(2.4, 3.4, 0), V(2.4, 3.4, 0), V(1.2, 3.5, 0), V(1.2, 3.5, 0), V(0.2, 2.9, 0), V(0.2, 2.9, 0), V(-1.0, 2.9, 0), V(-1.0, 2.9, 0), V(-1.6, 3.2, 0), V(-1.6, 3.2, 0), V(-2.9, 2.9, 0), V(-2.9, 2.9, 0), V(-2.4, 2.4, 0), V(-2.4, 2.4, 0), V(-0.6, 2.2, 0), V(1.6, 2.8, 0), V(1.4, 1.2, 0), V(1.4, 1.2, 0), V(-0.4, 1.0, 0), V(-0.4, 1.0, 0), V(-2.2, wr, 0), V(-0.4, 1.0, 0), V(-0.6, 2.2, 0));
     p.push(...mb.map(v => v.clone().add(o)), ...mb.map(v => v.clone().add(o).add(V(0, 0, 0.5))));
     d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
-  // mountains: one ridge line that follows the contour, with a solid face under it
-  { const z = -200, f = x => Y + 22 + 15 * Math.sin(x * 0.02 + 0.6) + 9 * Math.sin(x * 0.055 + 1.3) + 5 * Math.sin(x * 0.13 + 0.4) - 8 * (Math.abs(x) / 260) ** 2, p = [], sh = new T.Shape();
-    sh.moveTo(-260, Y); for (let x = -260; x <= 260; x += 4) { sh.lineTo(x, f(x)); if (x < 260) p.push(V(x, f(x), z), V(x + 4, f(x + 4), z)); } sh.lineTo(260, Y); sh.closePath();
-    const d = drawing(p, 0xb8d0ff, .85, 'hobby'); const m = solid(d, new T.ShapeGeometry(sh), 0, 0, z); m.position.y = 0; }
+  // mountains: three ranges one behind the other, each with its ridge line and spurs running down the slopes
+  { const p = [], d = drawing([], 0xb8d0ff, .85, 'hobby');
+    const ranges = [[-236, 0.85, 2.1], [-200, 0.5, 0]];
+    ranges.forEach(([z, amp, ph], ri) => {
+      const f = x => Y + amp * (22 + 15 * Math.sin(x * 0.02 + 0.6 + ph) + 9 * Math.sin(x * 0.055 + 1.3 + ph) + 5 * Math.sin(x * 0.13 + 0.4 + ph)) - 8 * (Math.abs(x) / 260) ** 2, sh = new T.Shape();
+      sh.moveTo(-270, Y); for (let x = -270; x <= 270; x += 4) { sh.lineTo(x, f(x)); if (x < 270) p.push(V(x, f(x), z + 0.3), V(x + 4, f(x + 4), z + 0.3)); } sh.lineTo(270, Y); sh.closePath();
+      solid(d, new T.ShapeGeometry(sh), 0, 0, z);
+      // spurs: from each peak, two lines curving down the flanks, staying on the face
+      for (let x = -266; x < 266; x += 2) if (ri === 1 && f(x) > f(x - 2) && f(x) >= f(x + 2) && f(x) - Y > 13) {
+        const top = f(x) - Y;
+        for (const sd of [-1, 1]) { let px = x, py = f(x); for (let k = 1; k <= 4; k++) { const t = k / 4 * 0.45, nx = x + sd * t * top * 0.7, ny = Math.min(f(nx) - 0.6, f(x) - t * top * 1.05); p.push(V(px, py, z + 0.4), V(nx, ny, z + 0.4)); px = nx; py = ny; } }
+      }
+    });
+    d.g = new T.BufferGeometry().setFromPoints(p); d.l.geometry = d.g; d.n = p.length; }
 
   const grid = new T.GridHelper(500, 100, 0x3d63c4, 0x1c3478);
   grid.position.y = GROUND_Y + 0.005; grid.material.transparent = true; grid.material.opacity = 0; grid.material.depthWrite = false;
@@ -584,7 +618,7 @@
     { id: 'wind', w: [-70, Y + 10, -36], ph: 'a', href: '#p-wind', b: 'Wind Turbine Start-up', sh: 'Start-up', s: 'Founder · Dual-Mode Wind and Solar Generator', o: [-0.4, -0.8] },
     { id: 'tum', w: [-50, Y + 18.6, 16], ph: 'a', href: '#education', b: 'Technical University of Munich', sh: 'TUM', s: 'M.Sc. Aerospace Engineering', o: [-0.6, -0.5] },
     { id: 'tufast', w: [-30, Y + 3, 18.5], ph: 'a', href: '#p-fork', b: 'TUfast Moto Electric', sh: 'TUfast Moto Electric', s: 'Front Fork Foot Design', o: [0.4, 0.9] },
-    { id: 'hobby', w: [0, Y + 40, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, -0.6] }
+    { id: 'hobby', w: [0, Y + 8, -200], ph: 'a', href: '#contact', b: 'Hobbies', sh: 'Hobbies', s: 'Aircraft Spotting · Hiking · Snowboarding', o: [0, 0.2] }
   ];
   // keep only links that exist on the page; fall back to the projects section
   TAGS.forEach(t => { if (!document.querySelector(t.href)) t.href = document.querySelector('#projects') ? '#projects' : '#top'; });
@@ -674,7 +708,10 @@
   }
 
   let shadowsDone = false;
+  let lastR = 0, ema = 16, scaleR = 1;
   function render() {
+    const now = performance.now(), dt = now - lastR; lastR = now;
+    if (dt < 100) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
     if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
     R.render(scene, cam);
     const showP = seg(S.blue, 0.55, 0.9), showA = seg(S.air, 0.7, 1), compact = portrait || S.shrink > 0.5;
@@ -700,7 +737,7 @@
   function size() {
     W = intro.clientWidth || innerWidth; H = innerHeight;
     portrait = W / H < 0.9;
-    R.setPixelRatio(pr()); R.setSize(W, H, false); shadowsDone = false; sizesDirty = true;
+    R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); shadowsDone = false; sizesDirty = true;
     cam.aspect = W / H;
     cam.fov = portrait ? Math.min(72, 40 / Math.max(cam.aspect, 0.45) * 0.8) : 42;
     cam.updateProjectionMatrix();
