@@ -549,6 +549,9 @@
   }
 
   gsap.registerPlugin(ScrollTrigger);
+  // always open on the cockpit photo, even when the browser or viewer restores an old scroll position
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) { scrollTo(0, 0); const top = () => { scrollTo(0, 0); ScrollTrigger.update(); }; if (document.readyState === 'complete') setTimeout(top, 0); else addEventListener('load', () => setTimeout(top, 0)); }
   // the top menu stays hidden while the intro plays (intro height includes the pin spacer once pinned)
   const navCheck = () => { if (nav) nav.classList.toggle('away', scrollY < intro.getBoundingClientRect().bottom + scrollY - 90); };
   addEventListener('scroll', navCheck, { passive: true }); ScrollTrigger.addEventListener('refresh', navCheck);
