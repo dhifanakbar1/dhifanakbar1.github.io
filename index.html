@@ -410,6 +410,18 @@ html[lang=de] header .role.lines span{white-space:normal}
 .snp:hover,.snp:focus-visible{transform:rotate(0) scale(1.04);z-index:5;transition:transform .45s cubic-bezier(.2,.8,.2,1)}}
 @media(min-width:961px) and (prefers-reduced-motion:no-preference){.snp{animation:snapIn .8s cubic-bezier(.2,.8,.2,1) both}.snp.s2{animation-delay:.12s}.snp.s3{animation-delay:.24s}}
 @keyframes snapIn{from{opacity:0;translate:0 30px}}
+#skyl{position:absolute;inset:0;z-index:4;pointer-events:none;visibility:hidden}
+#skyl .ach{position:absolute;left:0;top:0;display:grid;gap:2px;width:min(270px,60vw);padding:12px 16px 13px;border-radius:14px;background:#fff;color:#0a1b46;text-decoration:none;box-shadow:0 18px 40px -14px rgba(10,27,70,.45);opacity:0;transform-origin:50% 50%;will-change:transform,opacity;transition:box-shadow .2s}
+#skyl .ach:hover,#skyl .ach:focus-visible{box-shadow:0 0 0 2px var(--acc),0 18px 40px -14px rgba(10,27,70,.5)}
+#skyl .ach em{font:700 12px Inter,sans-serif;font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--acc)}
+#skyl .ach b{font:700 16px/1.25 Archivo,sans-serif;font-stretch:105%}
+#skyl .ach small{font-size:12.5px;color:#56658a}
+#intro .c3{bottom:clamp(28px,7vh,72px);font:700 clamp(24px,3.2vw,42px)/1.1 Archivo,sans-serif;font-stretch:110%;padding:10px 18px;border-radius:12px;background:rgba(8,18,48,.72);opacity:var(--b3,0);color:#fff}
+#intro .c3 small{display:block;font:500 clamp(13px,1.2vw,16px) Inter,sans-serif;color:#b7c8ee;margin-top:6px}
+#intro .c4{left:0;right:0;top:13vh;text-align:center;opacity:var(--b4,0);color:#fff;text-shadow:0 2px 24px rgba(10,27,70,.45)}
+#intro .c4 b{display:block;font:800 clamp(38px,6.5vw,96px)/.95 Archivo,sans-serif;font-stretch:118%;letter-spacing:-.02em}
+#intro .c4 span{display:block;margin-top:14px;font:500 clamp(15px,1.6vw,20px) Inter,sans-serif}
+@media(max-width:600px){#skyl .ach{padding:9px 12px;width:min(220px,62vw)}#skyl .ach b{font-size:14px}}
 </style>
 </head>
 <body>

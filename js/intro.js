@@ -380,6 +380,9 @@
   };
   addGear(0, -5.3, 1); addGear(0.5, 0.9, 3); addGear(-0.5, 0.9, 3); addGear(1.5, 0.3, 2); addGear(-1.5, 0.3, 2);
 
+  const acFly = ac.clone(true);   // realistic copy for the flight scene (no edges, gear up)
+  { const drop = []; acFly.traverse(o => { if (o.isLineSegments || o.isLine) drop.push(o); else if (o.isMesh) { o.material = o.material.clone(); o.material.transparent = false; o.material.opacity = 1; o.castShadow = o.receiveShadow = false; } });
+    acFly.children.forEach(o => { if (o.position.y < -0.95) drop.push(o); }); drop.forEach(o => o.parent && o.parent.remove(o)); }
   const occMat = new T.MeshBasicMaterial({ colorWrite: false, depthWrite: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 4, side: T.DoubleSide });
   const occluders = [], pickables = [];
   { const list = []; ac.traverse(o => { if (o.isMesh) list.push(o); });
@@ -726,8 +729,144 @@
   const KL = [V(0, 0.35, -40), V(2, 0.4, -40), V(-2, 1.2, -12), V(0, -0.2, -0.5), V(0, -0.4, 0.5), V(0, -2, -30)];
   const cpos = new T.CatmullRomCurve3(KP, false, 'centripetal'), clook = new T.CatmullRomCurve3(KL, false, 'centripetal');
 
+  /* ---------- chapter 2: the airport erases, my own UAV is drawn, turns real and flies through the clouds ---------- */
+  const scene2 = new T.Scene();
+  const cam2 = new T.PerspectiveCamera(40, 1, 0.05, 3000);
+  const SKY2 = lin('#3f7fcf'), HOR2 = lin('#d9e8f6');
+  const sky2U = { top: { value: new T.Color('#2f6fc4') }, bot: { value: new T.Color('#dbe9f7') }, navy: { value: NAVY }, real: { value: 0 } };
+  scene2.add(new T.Mesh(new T.SphereGeometry(2500, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: sky2U,
+    vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 navy; uniform float real; varying vec3 vp; void main(){ float h = clamp(vp.y*1.6+0.25,0.0,1.0); vec3 c = mix(bot, top, pow(h,0.8)); gl_FragColor = vec4(mix(navy, c, real),1.0); }' })));
+  scene2.fog = new T.Fog(HOR2.clone(), 120, 900);
+  const hemi2 = new T.HemisphereLight(0xdfefff, 0x6f7f8f, 1.15); scene2.add(hemi2);
+  const sun2 = new T.DirectionalLight(0xfff4e0, 2.2); sun2.position.set(-40, 80, 60); scene2.add(sun2);
+
+  // my UAV, from the field photos: neon green high-aspect wing and tail, black pod, tractor propeller, GPS mast, thin tail boom, arched gear
+  const uav = new T.Group(); scene2.add(uav);
+  const uavMats = [], uavEdges = [];
+  const GREEN = lin('#6fdc12'), BLACK = lin('#15181c');
+  function up(geo, col, o = {}) {
+    const mat = new T.MeshStandardMaterial({ color: col, roughness: o.rough ?? .45, metalness: o.metal ?? .05, emissive: o.em || new T.Color(0), side: T.DoubleSide, transparent: true, opacity: 0 });
+    if (o.raw) mat.toneMapped = false;
+    const m = new T.Mesh(geo, mat); uavMats.push(mat);
+    const e = new T.LineSegments(new T.EdgesGeometry(geo, o.thr ?? 20), new T.LineBasicMaterial({ color: LINE.clone(), transparent: true, opacity: 0, depthWrite: false }));
+    m.add(e); uavEdges.push(e); return m;
+  }
+  function planform(pts, th) { // outline in x (span) / z (chord), extruded to thickness th
+    const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
+    const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelThickness: th * .35, bevelSize: th * .35, bevelSegments: 1, curveSegments: 4 });
+    g.rotateX(Math.PI / 2); g.translate(0, th / 2, 0); return g;
+  }
+  const EM = lin('#0c2200');
+  { // wing: straight centre panel, tapered outer panels, a little dihedral
+    const half = [[0, .13], [.62, .13], [1.5, .07], [1.5, -.02], [.62, -.11], [0, -.12]];
+    [1, -1].forEach(sd => { const w = up(planform(half.map(p => [p[0] * sd, p[1]]), .022), GREEN, { em: EM, raw: true }); w.rotation.z = sd * .035; w.position.y = .095; uav.add(w); });
+  }
+  { // pod fuselage, nose forward (+z)
+    const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14, z = -.34 + u * .78; const r = .085 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.15 + .05)), .55) * (u > .85 ? 1 - (u - .85) * 2.2 : 1); pts.push(new T.Vector2(Math.max(.004, r), z)); }
+    const g = new T.LatheGeometry(pts, 22); g.rotateX(Math.PI / 2); g.rotateX(Math.PI);
+    const pod = up(g, BLACK, { rough: .5, thr: 35 }); pod.scale.set(1, 1.15, 1); pod.position.y = .02; uav.add(pod);
+    const ring = up(new T.CylinderGeometry(.052, .06, .05, 20), GREEN, { em: EM, raw: true }); ring.rotation.x = Math.PI / 2; ring.position.set(0, .03, .44); uav.add(ring);
+    const hub = up(new T.SphereGeometry(.03, 12, 8), BLACK); hub.position.set(0, .03, .48); uav.add(hub);
+  }
+  const prop = new T.Group(); prop.position.set(0, .03, .49); uav.add(prop);
+  [1, -1].forEach(sd => { const b = up(new T.BoxGeometry(.03, .2, .008), BLACK); b.position.y = sd * .1; b.rotation.y = sd * .35; prop.add(b); });
+  { const mast = up(new T.BoxGeometry(.012, .2, .06), BLACK); mast.position.set(0, .22, .02); mast.rotation.x = -.15; uav.add(mast);
+    const tip = up(new T.BoxGeometry(.008, .01, .07), lin('#e03a1e')); tip.position.set(0, .325, .0); uav.add(tip);
+    const boom = up(new T.CylinderGeometry(.011, .011, 1.15, 8), BLACK); boom.rotation.x = Math.PI / 2; boom.position.set(0, .0, -.9); uav.add(boom);
+    const hs = up(planform([[-.3, .06], [.3, .06], [.26, -.06], [-.26, -.06]], .012), GREEN, { em: EM, raw: true }); hs.position.set(0, -.01, -1.42); uav.add(hs);
+    const vs = up(planform([[0, .09], [.2, .05], [.22, -.02], [0, -.08]], .012), GREEN, { em: EM, raw: true }); vs.rotation.z = Math.PI / 2; vs.position.set(-.006, 0, -1.43); uav.add(vs);
+    [1, -1].forEach(sd => { const arc = up(new T.TorusGeometry(.13, .008, 6, 18, Math.PI), BLACK); arc.rotation.y = Math.PI / 2; arc.rotation.z = Math.PI; arc.position.set(sd * .07, -.02, .12); uav.add(arc); });
+  }
+  uav.rotation.y = Math.PI / 2;   // nose along +x, the direction of flight
+  const uavDraw = uavEdges.map(e => ({ g: e.geometry, n: e.geometry.attributes.position.count }));
+
+  // the big airliner to catch up with: a clone of the realistic A380 (generic livery, gear up)
+  const liner = acFly; liner.scale.setScalar(2.6); liner.rotation.y = Math.PI / 2; scene2.add(liner);
+
+  // clouds: soft billboard puffs, a sea of cloud below and clusters along the route
+  const cloudTex = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 9; i++) { const x = w * (.25 + Math.random() * .5), y = h * (.35 + Math.random() * .3), r = w * (.14 + Math.random() * .16); const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.6, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+  const clouds = [], cloudG = new T.Group(); scene2.add(cloudG);
+  const RL = 260;   // route length flown through the clouds
+  function puff(x, y, z, s, op) { const m = new T.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0, depthWrite: false, fog: true, color: 0xffffff }); m.userData.max = op; const sp = new T.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s * 1.6, s, 1); cloudG.add(sp); clouds.push(sp); }
+  const nC = small ? 70 : 120;
+  for (let i = 0; i < nC; i++) puff(rnd(-40, RL + 260), rnd(-22, -14), rnd(-140, 30), rnd(18, 40), rnd(.6, .95));          // cloud deck below
+  for (let i = 0; i < nC * .6; i++) puff(rnd(-20, RL + 200), rnd(-6, 10), rnd(-60, -8), rnd(6, 16), rnd(.45, .85));          // clusters around the route
+  for (let i = 0; i < 14; i++) puff(rnd(10, RL), rnd(-1.5, 2.5), rnd(1.5, 5), rnd(2.5, 5), rnd(.3, .55));                     // wisps that pass in front
+
+  // achievements placed in the clouds along the route (click opens the picture or project)
+  const ACH = [
+    ['Winner', 'Safran "Make Your Flight Sustainable Challenge"', 'Paris · 2023', '#p-sisal'],
+    ['1st', "Rector's Award: Most Outstanding Student", 'University of Indonesia · 2022', '#g-rector'],
+    ['Honorable Mention', "Ministry's Award: Most Outstanding Student of Indonesia", 'Ministry of Education · 2022', '#g-pilmapres'],
+    ['13 Awards', 'At 3 International Exhibitions', 'Hybrid Wind Turbine · 2022 to 2023', '#p-wind'],
+    ['Third Prize', 'ASEAN-Korea Youth Bridging Program', 'Seoul · 2022', '#g-akys'],
+    ['Top 3', 'Innovation Visionaries', 'AUA Youth Forum, UAE · 2023', '#g-aua'],
+    ['Flown', 'Design, Build, and Fly a UAV', 'TUM · 2025', '#p-dbf']
+  ];
+  const skyEl = document.createElement('div'); skyEl.id = 'skyl'; intro.querySelector('#zoomer').appendChild(skyEl);
+  const ACHS = ACH.map((a, i) => {
+    const el = document.createElement('a'); el.className = 'ach'; el.href = a[3];
+    el.innerHTML = `<em>${a[0]}</em><b>${a[1]}</b><small>${a[2]}</small>`;
+    el.addEventListener('click', e => { if (window.openDeep) { e.preventDefault(); window.openDeep(a[3]); } });
+    skyEl.appendChild(el);
+    const x = 26 + i * (RL - 40) / (ACH.length - 1), side = i % 2 ? 1 : -1;
+    return { el, p: V(x, side > 0 ? 3.2 : -1.4, -4.5 - (i % 3) * 1.2), w: 0, h: 0 };
+  });
+  const skyCap = document.createElement('p'); skyCap.className = 'cap c3'; skyCap.innerHTML = 'Then I Built One Myself.<small>Our UAV, Design, Build, and Fly · TUM</small>'; intro.querySelector('.pin').appendChild(skyCap);
+  const endCap = document.createElement('div'); endCap.className = 'cap c4'; endCap.innerHTML = '<b>Small Wings. Big Goals.</b><span>Always catching up with something bigger.</span>'; intro.querySelector('.pin').appendChild(endCap);
+
+  const u = new T.Vector3(), lp = new T.Vector3(), cp2 = new T.Vector3(), lk2 = new T.Vector3(), tmp2 = new T.Vector3();
+  let spinT = 0;
+  function sky2(St, now) {   // set up chapter 2 for the current scroll state; returns true when it should be rendered
+    const dr = ease(St.udraw), re = ease(St.ureal), fl = St.fly, ca = ease(St.catch);
+    sky2U.real.value = re;
+    scene2.fog.color.copy(NAVYL).lerp(HOR2, re); scene2.fog.near = 120 + 400 * (1 - re);
+    uavMats.forEach(m => { m.opacity = re; m.transparent = re < .999; m.depthWrite = re > .5; });
+    uavEdges.forEach((e, i) => { e.material.opacity = (1 - re) * (dr > 0 ? 1 : 0); uavDraw[i].g.setDrawRange(0, Math.floor(uavDraw[i].n * dr / 2) * 2); e.visible = re < .999; });
+    clouds.forEach(c => { c.material.opacity = c.material.userData.max * seg(St.ureal, .4, 1); });
+    liner.visible = ca > 0 || fl > .7;
+    // route: fly through the clouds, then close in on the airliner
+    const x = RL * ease(fl) + 70 * ca;
+    const t = now * .001;
+    u.set(x, Math.sin(t * .7) * .06 * re, 0);
+    uav.position.copy(u);
+    uav.rotation.set(Math.sin(t * .5) * .08 * re + .12 * Math.sin(fl * 9) * re * (1 - ca), Math.PI / 2, Math.sin(t * .9) * .03 * re);
+    spinT += .9; prop.rotation.z = re > .2 ? spinT : .3;
+    lp.set(RL + 150, 15, 30);   // the airliner, far ahead and higher
+    liner.position.copy(lp).add(tmp2.set(14 * ca, 0, 0));
+    // camera: side profile while drawing, rear three-quarter chase in the clouds, then low behind looking up at the airliner
+    const a = ease(seg(St.ureal, .2, 1) * (1 - ca) + ca);
+    cp2.set(.2, .25, 4.2).lerp(tmp2.set(-5.5, 1.3, 5.8), ease(seg(fl, 0, .12)));
+    cp2.lerp(tmp2.set(-5, 0.5, 0.6), ca); cp2.add(u);
+    lk2.set(0, .05, 0).lerp(portrait ? tmp2.set(2.2, 0, -.4) : tmp2.set(6, 0, -1), ease(seg(fl, 0, .12))).add(u);
+    lk2.lerp(tmp2.copy(liner.position).multiplyScalar(.2).add(u.clone().multiplyScalar(.8)), ca);
+    if (portrait) cp2.sub(lk2).multiplyScalar(1.5).add(lk2);
+    cam2.position.copy(cp2); cam2.lookAt(lk2);
+    return a >= 0;
+  }
+  function skyLabels(St, W, H) {
+    const on = St.udraw > 0.001 || St.fly > 0;
+    skyEl.style.visibility = on ? 'visible' : 'hidden';
+    intro.style.setProperty('--b3', Math.min(seg(St.udraw, .15, .5), 1 - seg(St.fly, 0, .08)));
+    intro.style.setProperty('--b4', seg(St.catch, .55, .95));
+    if (!on) return;
+    const x = RL * ease(St.fly) + 70 * ease(St.catch);
+    ACHS.forEach(c => {
+      const d = c.p.x - x, op = seg(St.ureal, .8, 1) * seg(d, 4, 9) * (1 - seg(d, 30, 44)) * (1 - seg(St.catch, 0, .3));
+      if (op <= 0.01) { c.el.style.opacity = 0; c.el.style.pointerEvents = 'none'; return; }
+      if (!c.w) { c.w = c.el.offsetWidth; c.h = c.el.offsetHeight; }
+      tmp2.copy(c.p).project(cam2);
+      if (tmp2.z > 1) { c.el.style.opacity = 0; return; }
+      const px = clamp((tmp2.x * .5 + .5) * W, c.w / 2 + 12, W - c.w / 2 - 12), py = clamp((-tmp2.y * .5 + .5) * H, c.h / 2 + 50, H - c.h / 2 - 60);
+      const sc = clamp(1.25 - d / 50, .72, 1.1);
+      const qy = portrait ? Math.min(py, H * .36) : py;
+      c.el.style.transform = `translate(${px - c.w / 2}px,${qy - c.h / 2}px) scale(${sc})`; c.el.style.opacity = op; c.el.style.pointerEvents = op > .6 ? 'auto' : 'none';
+    });
+  }
+
   /* ---------- state ---------- */
-  const S = { zoom: 1, photo: 1, cam: 0, blue: 0, shrink: 0, air: 0, boards: 0 };
+  const S = { zoom: 1, photo: 1, cam: 0, blue: 0, shrink: 0, air: 0, boards: 0, erase: 0, udraw: 0, ureal: 0, fly: 0, catch: 0 };
 
   let W = 1, H = 1, portrait = false;
   const tv = new T.Vector3(), la = new T.Vector3();
@@ -737,9 +876,9 @@
   let sharp = false, settleT = 0, lastKey = '';
   const sharpen = () => { sharp = true; R.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); R.setSize(W, H, false); render(); };
   function update() {
-    const key = [S.zoom, S.photo, S.cam, S.blue, S.shrink, S.air, S.boards].map(v => v.toFixed(4)).join();
+    const key = [S.zoom, S.photo, S.cam, S.blue, S.shrink, S.air, S.boards, S.erase, S.udraw, S.ureal, S.fly, S.catch].map(v => v.toFixed(4)).join();
     if (key !== lastKey) { lastKey = key; if (sharp) { sharp = false; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } clearTimeout(settleT); settleT = setTimeout(sharpen, 220); }
-    const b = ease(S.blue);
+    const b = ease(S.blue), er = ease(S.erase);
     cpos.getPoint(S.cam, cam.position); clook.getPoint(S.cam, la);
     if (portrait) { const back = la.clone().sub(cam.position).multiplyScalar(-0.35 * seg(S.cam, 0.35, 1)); cam.position.add(back); }
     cam.lookAt(la);
@@ -749,9 +888,9 @@
       p.mat.transparent = b > 0.001; p.mat.opacity = lit ? 0.55 : 1 - 0.86 * b; p.mat.depthWrite = b < 0.5;
       p.mat.envMapIntensity = 0.4 * (1 - b);
       p.mat.metalness = p.metal * (1 - b);
-      if (p.edge) { p.edge.opacity = b; p.edge.color.copy(lit ? ORANGE : LINE); }
+      if (p.edge) { p.edge.opacity = b * (1 - er); p.edge.color.copy(lit ? ORANGE : LINE); }
     });
-    structMats.forEach(m => { m.opacity = m.userData.max * seg(S.blue, 0.45, 1); });
+    structMats.forEach(m => { m.opacity = m.userData.max * seg(S.blue, 0.45, 1) * (1 - er); });
     scene.background.copy(SKY).lerp(NAVY, b);
     scene.fog.color.copy(SKYL).lerp(NAVYL, b);
     scene.fog.near = 60 + 220 * b; scene.fog.far = 420 + 400 * b;
@@ -760,14 +899,15 @@
     occluders.forEach(o => { o.visible = b > 0.35; });
     intro.style.setProperty('--vg', (1 - b) * (1 - S.photo));
     real.visible = b < 0.999;
-    grid.material.opacity = 0.5 * b;
+    grid.material.opacity = 0.5 * b * (1 - er);
     sun.intensity = 2.3 * (1 - b) + 0.3; hemi.intensity = 1.0 + 0.4 * b;
     R.toneMappingExposure = 0.78 + 0.47 * b;
     const s = 1 - 0.35 * ease(S.shrink);
     ac.scale.setScalar(s); ac.position.set(0, GROUND_Y * (1 - s), 0);
     const n = draws.length;
-    draws.forEach((d, i) => { const st = i / n * 0.6, k = seg(S.air, st, st + 0.4); d.l.visible = k > 0; d.g.setDrawRange(0, Math.floor(d.n * k / 2) * 2); d.occ.forEach(o => { o.visible = k > 0; }); d.l.material.color.copy(d.id && d.id === hlA ? ORANGE : d.base); });
-    boardMat.opacity = ease(S.boards);
+    
+    draws.forEach((d, i) => { const st = i / n * 0.6, k = seg(S.air, st, st + 0.4) * (1 - seg(S.erase, (n - 1 - i) / n * 0.6, (n - 1 - i) / n * 0.6 + 0.4)); d.l.visible = k > 0; d.g.setDrawRange(0, Math.floor(d.n * k / 2) * 2); d.occ.forEach(o => { o.visible = k > 0; }); d.l.material.color.copy(d.id && d.id === hlA ? ORANGE : d.base); });
+    boardMat.opacity = ease(S.boards) * (1 - er);
     photo.style.opacity = S.photo; photo.style.visibility = S.photo < 0.01 ? 'hidden' : 'visible';
     photo.firstElementChild.style.transform = `scale(${S.zoom})`;
     intro.style.setProperty('--b0', 1 - seg(S.zoom, 1, 1.5));
@@ -776,15 +916,19 @@
     render();
   }
 
+  let looping = false;
+  function loop(on) { if (on && !looping && !document.hidden) { looping = true; requestAnimationFrame(function f() { if (!(S.erase > 0.999) || S.catch >= 1 && S.fly >= 1 && intro.getBoundingClientRect().bottom < 0) { looping = false; return; } render(); requestAnimationFrame(f); }); } }
   let shadowsDone = false;
   let lastR = 0, ema = 16, scaleR = 1;
   function render() {
-    placeBoard(ease(S.boards));
+    const ch2 = S.erase > 0.999;
+    placeBoard(ease(S.boards) * (1 - ease(S.erase)));
     const now = performance.now(), dt = now - lastR; lastR = now;
     if (dt < 100 && !sharp) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
     if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
-    R.render(scene, cam);
-    const showP = seg(S.blue, 0.55, 0.9), showA = seg(S.air, 0.7, 1), compact = portrait || S.shrink > 0.5;
+    if (ch2) { sky2(S, now); R.render(scene2, cam2); } else R.render(scene, cam);
+    skyLabels(S, W, H); loop(ch2);
+    const fadeE = 1 - seg(S.erase, 0, 0.35), showP = seg(S.blue, 0.55, 0.9) * fadeE, showA = seg(S.air, 0.7, 1) * fadeE, compact = portrait || S.shrink > 0.5;
     if (intro.classList.contains('compact') !== compact) { intro.classList.toggle('compact', compact); sizesDirty = true; }
     if (sizesDirty) { TAGS.forEach(t => { t.ew = t.el.offsetWidth; t.eh = t.el.offsetHeight; }); sizesDirty = false; }
     const k = portrait ? 0.5 : (compact ? 0.7 : 1);
@@ -811,6 +955,7 @@
     cam.aspect = W / H;
     cam.fov = portrait ? Math.min(72, 40 / Math.max(cam.aspect, 0.45) * 0.8) : 42;
     cam.updateProjectionMatrix();
+    cam2.aspect = W / H; cam2.fov = portrait ? 62 : 40; cam2.updateProjectionMatrix();
     wires.setAttribute('viewBox', `0 0 ${W} ${H}`);
     const img = photo.firstElementChild, iw = 1200, ih = 1600, sc = Math.max(W / iw, H / ih);
     img.style.transformOrigin = `${(W - iw * sc) / 2 + 0.42 * iw * sc}px ${(H - ih * sc) / 2 + 0.44 * ih * sc}px`;
@@ -829,7 +974,7 @@
     intro.classList.add('still');
     addEventListener('resize', size); size();
   } else {
-    const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: apply, scrollTrigger: { trigger: intro, start: 'top top', end: () => '+=' + Math.round(innerHeight * 7), scrub: 0.6, pin: '.pin', anticipatePin: 1, invalidateOnRefresh: true } });
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, onUpdate: apply, scrollTrigger: { trigger: intro, start: 'top top', end: () => '+=' + Math.round(innerHeight * 14), scrub: 0.6, pin: '.pin', anticipatePin: 1, invalidateOnRefresh: true } });
     tl.to(S, { zoom: 2.8, duration: 1.3, ease: 'power2.in' }, 0)
       .to(S, { photo: 0, duration: 0.55 }, 0.75)
       .to(S, { cam: 0.6, duration: 3.1, ease: 'power1.inOut' }, 0.8)
@@ -838,7 +983,13 @@
       .to(S, { shrink: 1, duration: 1.4 }, 5.5)
       .to(S, { air: 1, duration: 2.0 }, 5.9)
       .to(S, { boards: 1, duration: 0.6 }, 7.6)
-      .to({}, { duration: 1.0 }, 8.2);
+      .to({}, { duration: 1.0 }, 8.2)
+      .to(S, { erase: 1, duration: 1.2 }, 9.2)
+      .to(S, { udraw: 1, duration: 1.1 }, 10.4)
+      .to(S, { ureal: 1, duration: 1.0 }, 11.5)
+      .to(S, { fly: 1, duration: 4.6, ease: 'none' }, 12.3)
+      .to(S, { catch: 1, duration: 1.8, ease: 'power1.inOut' }, 16.9)
+      .to({}, { duration: 0.7 }, 18.7);
     addEventListener('resize', size);
     size();
   }
