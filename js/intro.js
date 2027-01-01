@@ -733,26 +733,29 @@
   const scene2 = new T.Scene();
   const cam2 = new T.PerspectiveCamera(40, 1, 0.05, 3000);
   const SKY2 = lin('#3f7fcf'), HOR2 = lin('#d9e8f6');
-  const sky2U = { top: { value: new T.Color('#2f6fc4') }, bot: { value: new T.Color('#dbe9f7') }, navy: { value: NAVY }, real: { value: 0 } };
+  const sky2U = { top: { value: new T.Color('#2f6fc4') }, bot: { value: new T.Color('#dbe9f7') }, navy: { value: NAVY }, real: { value: 0 }, sd: { value: new T.Vector3(.25, 1, .35).normalize() } };
   scene2.add(new T.Mesh(new T.SphereGeometry(2500, 32, 16), new T.ShaderMaterial({ side: T.BackSide, depthWrite: false, fog: false, uniforms: sky2U,
     vertexShader: 'varying vec3 vp; void main(){ vp = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
-    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 navy; uniform float real; varying vec3 vp; void main(){ float h = clamp(vp.y*1.6+0.25,0.0,1.0); vec3 c = mix(bot, top, pow(h,0.8)); gl_FragColor = vec4(mix(navy, c, real),1.0); }' })));
+    fragmentShader: 'uniform vec3 top; uniform vec3 bot; uniform vec3 navy; uniform float real; uniform vec3 sd; varying vec3 vp; void main(){ float h = clamp(vp.y*1.6+0.25,0.0,1.0); vec3 c = mix(bot, top, pow(h,0.8)); float g = max(dot(normalize(vp), sd), 0.0); c += vec3(1.0,.93,.78) * (pow(g, 12.0) * .35 + pow(g, 400.0) * 1.2); gl_FragColor = vec4(mix(navy, c, real),1.0); }' })));
   scene2.fog = new T.Fog(HOR2.clone(), 120, 900);
-  const hemi2 = new T.HemisphereLight(0xdfefff, 0x6f7f8f, 1.15); scene2.add(hemi2);
-  const sun2 = new T.DirectionalLight(0xfff4e0, 2.2); sun2.position.set(-40, 80, 60); scene2.add(sun2);
+  const hemi2 = new T.HemisphereLight(0xcfe3ff, 0x8a97a6, .7); scene2.add(hemi2);
+  const SUND = new T.Vector3(.25, 1, .35).normalize();   // sun high above, a little ahead and to the camera side
+  const sun2 = new T.DirectionalLight(0xfff1d6, 3.2); sun2.castShadow = true; scene2.add(sun2); scene2.add(sun2.target);
+  sun2.shadow.mapSize.set(small ? 512 : 1024, small ? 512 : 1024); sun2.shadow.bias = -.0006; sun2.shadow.normalBias = .01;
+  Object.assign(sun2.shadow.camera, { left: -2.2, right: 2.2, top: 2.2, bottom: -2.2, near: 1, far: 30 });
 
   // my UAV, from the field photos: neon green high-aspect wing and tail, black pod, tractor propeller, GPS mast, thin tail boom, arched gear
   const uav = new T.Group(); scene2.add(uav);
   const uavMats = [], uavEdges = [];
   const GREEN = lin('#6fdc12'), BLACK = lin('#15181c');
-  function up(geo, col, o = {}) {
-    const mat = new T.MeshStandardMaterial({ color: col, roughness: o.rough ?? .45, metalness: o.metal ?? .05, emissive: o.em || new T.Color(0), side: T.DoubleSide, transparent: true, opacity: 0 });
+  function uPart(geo, col, o = {}) {
+    const mat = new T.MeshStandardMaterial({ color: col, roughness: o.rough ?? .38, metalness: o.metal ?? .05, emissive: o.em ? o.em.clone().multiplyScalar(.25) : new T.Color(0), side: T.DoubleSide, transparent: true, opacity: 0 });
     if (o.raw) mat.toneMapped = false;
-    const m = new T.Mesh(geo, mat); uavMats.push(mat);
+    const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; uavMats.push(mat);
     const e = new T.LineSegments(new T.EdgesGeometry(geo, o.thr ?? 20), new T.LineBasicMaterial({ color: LINE.clone(), transparent: true, opacity: 0, depthWrite: false }));
     m.add(e); uavEdges.push(e); return m;
   }
-  function planform(pts, th) { // outline in x (span) / z (chord), extruded to thickness th
+  function uPlan(pts, th) { // outline in x (span) / z (chord), extruded to thickness th
     const s = new T.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1]));
     const g = new T.ExtrudeGeometry(s, { depth: th, bevelEnabled: true, bevelThickness: th * .35, bevelSize: th * .35, bevelSegments: 1, curveSegments: 4 });
     g.rotateX(Math.PI / 2); g.translate(0, th / 2, 0); return g;
@@ -760,23 +763,23 @@
   const EM = lin('#0c2200');
   { // wing: straight centre panel, tapered outer panels, a little dihedral
     const half = [[0, .13], [.62, .13], [1.5, .07], [1.5, -.02], [.62, -.11], [0, -.12]];
-    [1, -1].forEach(sd => { const w = up(planform(half.map(p => [p[0] * sd, p[1]]), .022), GREEN, { em: EM, raw: true }); w.rotation.z = sd * .035; w.position.y = .095; uav.add(w); });
+    [1, -1].forEach(sd => { const w = uPart(uPlan(half.map(p => [p[0] * sd, p[1]]), .022), GREEN, { em: EM, raw: true }); w.rotation.z = sd * .035; w.position.y = .095; uav.add(w); });
   }
   { // pod fuselage, nose forward (+z)
     const pts = []; for (let i = 0; i <= 14; i++) { const u = i / 14, z = -.34 + u * .78; const r = .085 * Math.pow(Math.sin(Math.PI * Math.min(1, u * 1.15 + .05)), .55) * (u > .85 ? 1 - (u - .85) * 2.2 : 1); pts.push(new T.Vector2(Math.max(.004, r), z)); }
     const g = new T.LatheGeometry(pts, 22); g.rotateX(Math.PI / 2); g.rotateX(Math.PI);
-    const pod = up(g, BLACK, { rough: .5, thr: 35 }); pod.scale.set(1, 1.15, 1); pod.position.y = .02; uav.add(pod);
-    const ring = up(new T.CylinderGeometry(.052, .06, .05, 20), GREEN, { em: EM, raw: true }); ring.rotation.x = Math.PI / 2; ring.position.set(0, .03, .44); uav.add(ring);
-    const hub = up(new T.SphereGeometry(.03, 12, 8), BLACK); hub.position.set(0, .03, .48); uav.add(hub);
+    const pod = uPart(g, BLACK, { rough: .5, thr: 35 }); pod.scale.set(1, 1.15, 1); pod.position.y = .02; uav.add(pod);
+    const ring = uPart(new T.CylinderGeometry(.052, .06, .05, 20), GREEN, { em: EM, raw: true }); ring.rotation.x = Math.PI / 2; ring.position.set(0, .03, .44); uav.add(ring);
+    const hub = uPart(new T.SphereGeometry(.03, 12, 8), BLACK); hub.position.set(0, .03, .48); uav.add(hub);
   }
   const prop = new T.Group(); prop.position.set(0, .03, .49); uav.add(prop);
-  [1, -1].forEach(sd => { const b = up(new T.BoxGeometry(.03, .2, .008), BLACK); b.position.y = sd * .1; b.rotation.y = sd * .35; prop.add(b); });
-  { const mast = up(new T.BoxGeometry(.012, .2, .06), BLACK); mast.position.set(0, .22, .02); mast.rotation.x = -.15; uav.add(mast);
-    const tip = up(new T.BoxGeometry(.008, .01, .07), lin('#e03a1e')); tip.position.set(0, .325, .0); uav.add(tip);
-    const boom = up(new T.CylinderGeometry(.011, .011, 1.15, 8), BLACK); boom.rotation.x = Math.PI / 2; boom.position.set(0, .0, -.9); uav.add(boom);
-    const hs = up(planform([[-.3, .06], [.3, .06], [.26, -.06], [-.26, -.06]], .012), GREEN, { em: EM, raw: true }); hs.position.set(0, -.01, -1.42); uav.add(hs);
-    const vs = up(planform([[0, .09], [.2, .05], [.22, -.02], [0, -.08]], .012), GREEN, { em: EM, raw: true }); vs.rotation.z = Math.PI / 2; vs.position.set(-.006, 0, -1.43); uav.add(vs);
-    [1, -1].forEach(sd => { const arc = up(new T.TorusGeometry(.13, .008, 6, 18, Math.PI), BLACK); arc.rotation.y = Math.PI / 2; arc.rotation.z = Math.PI; arc.position.set(sd * .07, -.02, .12); uav.add(arc); });
+  [1, -1].forEach(sd => { const b = uPart(new T.BoxGeometry(.03, .2, .008), BLACK); b.position.y = sd * .1; b.rotation.y = sd * .35; prop.add(b); });
+  { const mast = uPart(new T.BoxGeometry(.012, .2, .06), BLACK); mast.position.set(0, .22, .02); mast.rotation.x = -.15; uav.add(mast);
+    const tip = uPart(new T.BoxGeometry(.008, .01, .07), lin('#e03a1e')); tip.position.set(0, .325, .0); uav.add(tip);
+    const boom = uPart(new T.CylinderGeometry(.011, .011, 1.15, 8), BLACK); boom.rotation.x = Math.PI / 2; boom.position.set(0, .0, -.9); uav.add(boom);
+    const hs = uPart(uPlan([[-.3, .06], [.3, .06], [.26, -.06], [-.26, -.06]], .012), GREEN, { em: EM, raw: true }); hs.position.set(0, -.01, -1.42); uav.add(hs);
+    const vs = uPart(uPlan([[0, .09], [.2, .05], [.22, -.02], [0, -.08]], .012), GREEN, { em: EM, raw: true }); vs.rotation.z = Math.PI / 2; vs.position.set(-.006, 0, -1.43); uav.add(vs);
+    [1, -1].forEach(sd => { const arc = uPart(new T.TorusGeometry(.13, .008, 6, 18, Math.PI), BLACK); arc.rotation.y = Math.PI / 2; arc.rotation.z = Math.PI; arc.position.set(sd * .07, -.02, .12); uav.add(arc); });
   }
   uav.rotation.y = Math.PI / 2;   // nose along +x, the direction of flight
   const uavDraw = uavEdges.map(e => ({ g: e.geometry, n: e.geometry.attributes.position.count }));
@@ -784,15 +787,31 @@
   // the big airliner to catch up with: a clone of the realistic A380 (generic livery, gear up)
   const liner = acFly; liner.scale.setScalar(2.6); liner.rotation.y = Math.PI / 2; scene2.add(liner);
 
-  // clouds: soft billboard puffs, a sea of cloud below and clusters along the route
-  const cloudTex = canvasTex(256, 256, (c, w, h) => { for (let i = 0; i < 9; i++) { const x = w * (.25 + Math.random() * .5), y = h * (.35 + Math.random() * .3), r = w * (.14 + Math.random() * .16); const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.9)'); gr.addColorStop(.6, 'rgba(255,255,255,.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); } });
+  // clouds: cumulus heaps built from many puffs; each puff is shaded as if lit from above, and tinted darker towards the flat base
+  const cloudTex = [0, 1, 2].map(k => canvasTex(256, 256, (c, w, h) => {
+    for (let i = 0; i < 7; i++) { const x = w * (.3 + Math.random() * .4), y = h * (.38 + Math.random() * .26), r = w * (.16 + Math.random() * .12);
+      const gr = c.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.55, 'rgba(255,255,255,.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h); }
+    c.globalCompositeOperation = 'source-atop';   // light from above: bright crown, shaded underside
+    const sh = c.createLinearGradient(w * .4, h * .12, w * .6, h * .88); sh.addColorStop(0, 'rgba(255,252,244,1)'); sh.addColorStop(.45, 'rgba(236,241,248,1)'); sh.addColorStop(1, 'rgba(150,166,188,1)'); c.fillStyle = sh; c.fillRect(0, 0, w, h);
+  }));
   const clouds = [], cloudG = new T.Group(); scene2.add(cloudG);
   const RL = 260;   // route length flown through the clouds
-  function puff(x, y, z, s, op) { const m = new T.SpriteMaterial({ map: cloudTex, transparent: true, opacity: 0, depthWrite: false, fog: true, color: 0xffffff }); m.userData.max = op; const sp = new T.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s * 1.6, s, 1); cloudG.add(sp); clouds.push(sp); }
-  const nC = small ? 70 : 120;
-  for (let i = 0; i < nC; i++) puff(rnd(-40, RL + 260), rnd(-22, -14), rnd(-140, 30), rnd(18, 40), rnd(.6, .95));          // cloud deck below
-  for (let i = 0; i < nC * .6; i++) puff(rnd(-20, RL + 200), rnd(-6, 10), rnd(-60, -8), rnd(6, 16), rnd(.45, .85));          // clusters around the route
-  for (let i = 0; i < 14; i++) puff(rnd(10, RL), rnd(-1.5, 2.5), rnd(1.5, 5), rnd(2.5, 5), rnd(.3, .55));                     // wisps that pass in front
+  const cTop = new T.Color(1, 1, 1), cBase = lin('#9aa9bd'), cTmp = new T.Color();
+  function puff(x, y, z, s, op, hf) {
+    const m = new T.SpriteMaterial({ map: cloudTex[Math.floor(Math.random() * 3)], transparent: true, opacity: 0, depthWrite: false, fog: true, color: cTmp.copy(cBase).lerp(cTop, Math.pow(hf, .6)).clone() });
+    m.rotation = rnd(-.25, .25); m.userData.max = op; const sp = new T.Sprite(m); sp.position.set(x, y, z); sp.scale.set(s * 1.25, s, 1); cloudG.add(sp); clouds.push(sp);
+  }
+  function heap(x, y, z, w, ht, n, op = .95) {   // one cumulus: flat base at y, dome of height ht, width w
+    for (let i = 0; i < n; i++) {
+      const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()), hf = Math.random() * (1 - r * r * .85);
+      puff(x + Math.cos(a) * r * w, y + hf * ht, z + Math.sin(a) * r * w * .7, w * rnd(.6, .95) * (1 - hf * .35), op, hf);
+    }
+  }
+  const nH = small ? .6 : 1;
+  for (let i = 0; i < 46 * nH; i++) heap(rnd(-60, RL + 300), rnd(-30, -24), rnd(-200, 40), rnd(14, 30), rnd(6, 12), 9);          // cumulus tops forming the layer below
+  for (let i = 0; i < 24 * nH; i++) heap(rnd(-20, RL + 220), rnd(-14, -4), rnd(-110, -16), rnd(7, 16), rnd(8, 18), 12);           // towering heaps beside the route
+  for (let i = 0; i < 10 * nH; i++) heap(rnd(20, RL), rnd(-5, -2), rnd(6, 16), rnd(3, 6), rnd(3, 6), 7, .9);                       // small heaps below and in front for parallax
+  for (let i = 0; i < 12; i++) puff(rnd(10, RL), rnd(-1.2, 2.2), rnd(1.8, 5), rnd(2, 4), rnd(.22, .4), .9);                         // thin wisps the camera passes through
 
   // achievements placed in the clouds along the route (click opens the picture or project)
   const ACH = [
@@ -831,6 +850,7 @@
     const t = now * .001;
     u.set(x, Math.sin(t * .7) * .06 * re, 0);
     uav.position.copy(u);
+    sun2.target.position.copy(u); sun2.position.copy(u).addScaledVector(SUND, 12);
     uav.rotation.set(Math.sin(t * .5) * .08 * re + .12 * Math.sin(fl * 9) * re * (1 - ca), Math.PI / 2, Math.sin(t * .9) * .03 * re);
     spinT += .9; prop.rotation.z = re > .2 ? spinT : .3;
     lp.set(RL + 150, 15, 30);   // the airliner, far ahead and higher
@@ -926,7 +946,7 @@
     const now = performance.now(), dt = now - lastR; lastR = now;
     if (dt < 100 && !sharp) { ema = ema * 0.85 + dt * 0.15; if (ema > 21 && scaleR > 0.72) { scaleR *= 0.85; ema = 16; R.setPixelRatio(pr() * scaleR); R.setSize(W, H, false); } }
     if (!shadowsDone) { R.shadowMap.needsUpdate = true; shadowsDone = true; }
-    if (ch2) { sky2(S, now); R.render(scene2, cam2); } else R.render(scene, cam);
+    if (ch2) { sky2(S, now); R.shadowMap.needsUpdate = true; R.render(scene2, cam2); shadowsDone = false; } else R.render(scene, cam);
     skyLabels(S, W, H); loop(ch2);
     const fadeE = 1 - seg(S.erase, 0, 0.35), showP = seg(S.blue, 0.55, 0.9) * fadeE, showA = seg(S.air, 0.7, 1) * fadeE, compact = portrait || S.shrink > 0.5;
     if (intro.classList.contains('compact') !== compact) { intro.classList.toggle('compact', compact); sizesDirty = true; }
